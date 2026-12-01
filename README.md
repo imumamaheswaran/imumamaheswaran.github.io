@@ -50,7 +50,9 @@ than two links, which wait for review.
   The form's spam check only works on the real domains, so post test comments
   with `curl` (see the test token in `.dev.vars.example`).
 - **Change the database:** add a numbered file to `migrations/`, then run
-  `npx wrangler d1 migrations apply DB --remote` before deploying.
+  `npx wrangler d1 migrations apply DB --remote` before deploying, and
+  `npx wrangler d1 execute umamaheswaran-comments-preview --remote --file migrations/<file>.sql`
+  for the separate database that branch previews use.
 
 ## Where things are
 

@@ -35,5 +35,19 @@
   "vars": {
     "AUTHOR_NAME": "Umamaheswaran"
   },
+  // Branch and pull-request previews (`wrangler preview`) use their own
+  // database, so test comments never reach the live site.
+  "previews": {
+    "vars": {
+      "AUTHOR_NAME": "Umamaheswaran"
+    },
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "umamaheswaran-comments-preview",
+        "database_id": "f7e6ec28-5a23-4ee0-8261-4785ef82caf9"
+      }
+    ]
+  },
   "observability": { "enabled": true }
 }
