@@ -1,7 +1,9 @@
 # umamaheswaran.com
 
-My blog, built with [Astro](https://astro.build) and hosted free on GitHub Pages.
-Every push to `main` rebuilds and publishes the site (see `.github/workflows/deploy.yml`).
+My blog, built with [Astro](https://astro.build) and hosted free on Cloudflare.
+Cloudflare builds every push from GitHub (`npm run build`, then `npx wrangler deploy`;
+see `wrangler.jsonc`). Pushes to `main` go live, and other branches get a preview URL.
+To deploy by hand: `npm run build && npx wrangler deploy`.
 
 ## Run it locally
 

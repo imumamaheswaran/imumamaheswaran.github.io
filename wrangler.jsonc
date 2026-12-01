@@ -1,0 +1,20 @@
+// Cloudflare deploy config: `npx wrangler deploy` uploads the built dist/
+// folder as static files. Cloudflare's GitHub integration runs it on every push.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "umamaheswaran",
+  "compatibility_date": "2026-11-01",
+  // Keep the *.workers.dev URL and per-branch preview URLs alongside the routes.
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [
+    { "pattern": "umamaheswaran.com/*", "zone_name": "umamaheswaran.com" },
+    { "pattern": "www.umamaheswaran.com/*", "zone_name": "umamaheswaran.com" }
+  ],
+  // Branch and pull-request previews (`wrangler preview`). No bindings yet.
+  "previews": {},
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
