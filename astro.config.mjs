@@ -7,7 +7,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://umamaheswaran.com',
-	integrations: [mdx(), sitemap()],
+	integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/admin/') })],
 	// Old WordPress URL kept working.
 	redirects: {
 		'/about': '/about-me/',

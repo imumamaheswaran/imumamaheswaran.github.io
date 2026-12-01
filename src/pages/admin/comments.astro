@@ -1,0 +1,398 @@
+---
+// Comment moderation. Not linked from anywhere and kept out of search; the
+// API checks the admin token (the ADMIN_TOKEN Worker secret) on every call.
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Comments admin" noindex>
+	<div class="admin" data-admin>
+		<h1>Comments</h1>
+
+		<form class="login" data-login>
+			<label class="field">
+				<span>Admin token</span>
+				<input type="password" name="token" autocomplete="current-password" required />
+			</label>
+			<label class="check"><input type="checkbox" name="remember" checked /> Remember on this device</label>
+			<button type="submit">Sign in</button>
+		</form>
+
+		<div data-panel hidden>
+			<div class="bar">
+				<div class="filters" role="group" aria-label="Show">
+					<button type="button" data-filter="" aria-pressed="true">All</button>
+					<button type="button" data-filter="published" aria-pressed="false">Published</button>
+					<button type="button" data-filter="pending" aria-pressed="false">Held</button>
+					<button type="button" data-filter="hidden" aria-pressed="false">Hidden</button>
+				</div>
+				<button type="button" class="link" data-logout>Sign out</button>
+			</div>
+			<p class="muted" data-count role="status"></p>
+			<ol class="items" data-items></ol>
+		</div>
+
+		<p class="message" data-message role="status" aria-live="polite"></p>
+	</div>
+</Base>
+
+<script>
+	type Status = 'published' | 'pending' | 'hidden';
+	type Item = {
+		id: number;
+		parentId: number | null;
+		path: string;
+		name: string;
+		body: string;
+		status: Status;
+		isAuthor: boolean;
+		createdAt: string;
+	};
+
+	const KEY = 'comments-admin-token';
+	const LABEL: Record<Status, string> = { published: 'Published', pending: 'Held for review', hidden: 'Hidden' };
+	const DATE = new Intl.DateTimeFormat('en-us', { dateStyle: 'medium', timeStyle: 'short' });
+
+	const saved = {
+		get: () => {
+			try {
+				return localStorage.getItem(KEY) ?? sessionStorage.getItem(KEY) ?? '';
+			} catch {
+				return '';
+			}
+		},
+		set: (v: string, remember: boolean) => {
+			try {
+				(remember ? localStorage : sessionStorage).setItem(KEY, v);
+			} catch {}
+		},
+		clear: () => {
+			try {
+				localStorage.removeItem(KEY);
+				sessionStorage.removeItem(KEY);
+			} catch {}
+		},
+	};
+
+	function init() {
+		const root = document.querySelector<HTMLElement>('[data-admin]');
+		if (!root || root.dataset.ready) return;
+		root.dataset.ready = '1';
+
+		const login = root.querySelector<HTMLFormElement>('[data-login]')!;
+		const panel = root.querySelector<HTMLElement>('[data-panel]')!;
+		const items = root.querySelector<HTMLOListElement>('[data-items]')!;
+		const count = root.querySelector<HTMLElement>('[data-count]')!;
+		const message = root.querySelector<HTMLElement>('[data-message]')!;
+		const filters = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+		let token = saved.get();
+		let filter = '';
+
+		const say = (text: string, error = false) => {
+			message.textContent = text;
+			message.classList.toggle('error', error);
+		};
+
+		async function api(path: string, init: RequestInit = {}) {
+			const res = await fetch(`/api/admin/comments${path}`, {
+				...init,
+				headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...init.headers },
+			});
+			const data = await res.json().catch(() => ({}));
+			if (res.status === 401) {
+				saved.clear();
+				token = '';
+				showLogin();
+			}
+			if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status}).`);
+			return data;
+		}
+
+		const showLogin = () => {
+			login.hidden = false;
+			panel.hidden = true;
+		};
+
+		function render(list: Item[]) {
+			items.replaceChildren();
+			count.textContent = list.length ? `${list.length} comment${list.length === 1 ? '' : 's'}` : 'Nothing here.';
+			for (const c of list) {
+				const li = document.createElement('li');
+				li.className = `item ${c.status}`;
+
+				const head = document.createElement('p');
+				head.className = 'meta';
+				const who = document.createElement('strong');
+				who.textContent = c.isAuthor ? `${c.name} (you)` : c.name;
+				const on = document.createElement('a');
+				on.href = `${c.path}#comment-${c.id}`;
+				on.textContent = c.path;
+				const status = document.createElement('span');
+				status.className = 'status';
+				status.textContent = LABEL[c.status];
+				head.append(who, ` · ${DATE.format(new Date(c.createdAt))}${c.parentId ? ' · reply' : ''} · `, on, ' ', status);
+
+				const body = document.createElement('p');
+				body.className = 'body';
+				body.textContent = c.body;
+
+				const actions = document.createElement('div');
+				actions.className = 'actions';
+				const button = (text: string, run: () => Promise<void>, danger = false) => {
+					const b = document.createElement('button');
+					b.type = 'button';
+					b.textContent = text;
+					if (danger) b.className = 'danger';
+					b.addEventListener('click', async () => {
+						b.disabled = true;
+						try {
+							await run();
+						} catch (e) {
+							say((e as Error).message, true);
+						} finally {
+							b.disabled = false;
+						}
+					});
+					actions.append(b);
+				};
+				const setStatus = (s: Status) => async () => {
+					await api(`/${c.id}`, { method: 'PATCH', body: JSON.stringify({ status: s }) });
+					say(`Comment ${s === 'published' ? 'published' : s === 'hidden' ? 'hidden' : 'held'}.`);
+					await load();
+				};
+				if (c.status !== 'published') button('Publish', setStatus('published'));
+				if (c.status !== 'hidden') button('Hide', setStatus('hidden'));
+				button('Reply', async () => {
+					reply.hidden = !reply.hidden;
+					if (!reply.hidden) reply.querySelector('textarea')!.focus();
+				});
+				button(
+					'Delete',
+					async () => {
+						// An inline second click instead of a browser dialog.
+						const b = actions.querySelector<HTMLButtonElement>('.danger')!;
+						if (b.dataset.armed !== '1') {
+							b.dataset.armed = '1';
+							b.textContent = 'Click again to delete';
+							return;
+						}
+						await api(`/${c.id}`, { method: 'DELETE' });
+						say('Comment deleted, with its replies.');
+						await load();
+					},
+					true,
+				);
+
+				const reply = document.createElement('form');
+				reply.className = 'reply';
+				reply.hidden = true;
+				const ta = document.createElement('textarea');
+				ta.rows = 3;
+				ta.required = true;
+				ta.setAttribute('aria-label', `Reply to ${c.name}`);
+				const send = document.createElement('button');
+				send.type = 'submit';
+				send.textContent = 'Post reply';
+				reply.append(ta, send);
+				reply.addEventListener('submit', async (e) => {
+					e.preventDefault();
+					send.disabled = true;
+					try {
+						await api('', {
+							method: 'POST',
+							body: JSON.stringify({ path: c.path, parentId: c.id, body: ta.value }),
+						});
+						say('Reply posted.');
+						await load();
+					} catch (err) {
+						say((err as Error).message, true);
+					} finally {
+						send.disabled = false;
+					}
+				});
+
+				li.append(head, body, actions, reply);
+				items.append(li);
+			}
+		}
+
+		async function load() {
+			const data = await api(filter ? `?status=${filter}` : '');
+			login.hidden = true;
+			panel.hidden = false;
+			render(data.comments as Item[]);
+		}
+
+		login.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const data = new FormData(login);
+			token = String(data.get('token') ?? '');
+			try {
+				await load();
+				saved.set(token, data.get('remember') === 'on');
+				login.reset();
+				say('');
+			} catch (err) {
+				say((err as Error).message, true);
+			}
+		});
+
+		filters.forEach((b) =>
+			b.addEventListener('click', async () => {
+				filter = b.dataset.filter ?? '';
+				filters.forEach((f) => f.setAttribute('aria-pressed', String(f === b)));
+				try {
+					await load();
+				} catch (err) {
+					say((err as Error).message, true);
+				}
+			}),
+		);
+
+		root.querySelector('[data-logout]')!.addEventListener('click', () => {
+			saved.clear();
+			token = '';
+			items.replaceChildren();
+			say('Signed out.');
+			showLogin();
+		});
+
+		if (token) load().catch((err) => say((err as Error).message, true));
+		else showLogin();
+	}
+
+	document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+	.admin {
+		padding: 1rem 0 4rem;
+	}
+	.login {
+		display: grid;
+		gap: 0.75rem;
+		max-width: 22rem;
+	}
+	.login[hidden],
+	[data-panel][hidden],
+	.reply[hidden] {
+		display: none;
+	}
+	.field {
+		display: grid;
+		gap: 0.3rem;
+		font-weight: 600;
+		font-size: 0.9rem;
+	}
+	.check {
+		font-size: 0.9rem;
+	}
+	input[type='password'],
+	textarea {
+		font: inherit;
+		font-size: 1rem;
+		padding: 0.45rem 0.7rem;
+		color: var(--text);
+		background: var(--bg);
+		border: 1px solid var(--rule);
+		border-radius: 6px;
+		width: 100%;
+	}
+	button {
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 600;
+		padding: 0.35rem 0.8rem;
+		color: var(--text);
+		background: var(--surface);
+		border: 1px solid var(--rule);
+		border-radius: 6px;
+		cursor: pointer;
+	}
+	button[type='submit'] {
+		color: var(--bg);
+		background: var(--accent);
+		border-color: var(--accent);
+		justify-self: start;
+	}
+	button[aria-pressed='true'] {
+		color: var(--bg);
+		background: var(--text);
+		border-color: var(--text);
+	}
+	button.danger {
+		color: var(--accent);
+	}
+	button:focus-visible,
+	input:focus-visible,
+	textarea:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	button.link {
+		border: 0;
+		background: none;
+		text-decoration: underline;
+		font-weight: 400;
+		color: var(--muted);
+	}
+	.bar {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.75rem;
+		margin-bottom: 0.75rem;
+	}
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.items {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.item {
+		padding: 1rem 0;
+		border-top: 1px solid var(--border);
+	}
+	.item.hidden {
+		opacity: 0.6;
+	}
+	.meta {
+		margin: 0 0 0.4rem;
+		font-size: 0.9rem;
+		overflow-wrap: anywhere;
+	}
+	.status {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		padding: 0.1rem 0.4rem;
+		border-radius: 4px;
+		background: var(--code-bg);
+	}
+	.item.pending .status {
+		color: var(--accent);
+		background: var(--accent-soft);
+	}
+	.body {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		margin: 0 0 0.6rem;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.reply {
+		display: grid;
+		gap: 0.5rem;
+		margin-top: 0.75rem;
+	}
+	.message.error {
+		color: var(--accent);
+	}
+</style>

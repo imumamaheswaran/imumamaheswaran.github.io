@@ -1,8 +1,10 @@
 // Cloudflare deploy config: `npx wrangler deploy` uploads the built dist/
-// folder as static files. Cloudflare's GitHub integration runs it on every push.
+// folder as static files, plus worker/index.ts for the comments API.
+// Cloudflare's GitHub integration runs it on every push.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "umamaheswaran",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   // Keep the *.workers.dev URL and per-branch preview URLs alongside the routes.
   "workers_dev": true,
@@ -13,6 +15,25 @@
   ],
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Pages are served without running the Worker; only the API runs code.
+    "run_worker_first": ["/api/*"]
+  },
+  // Comments. Schema changes live in migrations/; apply them with
+  // `npx wrangler d1 migrations apply DB --remote`.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "umamaheswaran-comments",
+      "database_id": "c3ac0402-7fe8-4996-94ae-6dabc750ab0b"
+    }
+  ],
+  // Secrets (set with `npx wrangler secret put <NAME>`, never committed):
+  //   TURNSTILE_SECRET  the comment form's spam check
+  //   ADMIN_TOKEN       password for /admin/comments/
+  "vars": {
+    "AUTHOR_NAME": "Umamaheswaran"
+  },
+  "observability": { "enabled": true }
 }

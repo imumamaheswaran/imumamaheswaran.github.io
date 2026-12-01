@@ -35,6 +35,23 @@ npm run build    # production build into dist/
 
 3. Commit and push. The post appears at `/YYYY/MM/DD/your-post-slug/`.
 
+## Comments
+
+Readers comment with just a name; no account needed. The site's Worker
+(`worker/index.ts`) stores comments in Cloudflare D1, and Cloudflare Turnstile
+checks each one for spam. Comments go up straight away, except ones with more
+than two links, which wait for review.
+
+- **Moderate:** open `/admin/comments/` and sign in with the admin token. You can
+  publish, hide, delete, or reply (your replies get an "Author" badge).
+- **Set or change the admin token:** `npx wrangler secret put ADMIN_TOKEN`.
+- **Try it locally:** `cp .dev.vars.example .dev.vars`, then
+  `npx wrangler d1 migrations apply DB --local` once, then `npm run worker:dev`.
+  The form's spam check only works on the real domains, so post test comments
+  with `curl` (see the test token in `.dev.vars.example`).
+- **Change the database:** add a numbered file to `migrations/`, then run
+  `npx wrangler d1 migrations apply DB --remote` before deploying.
+
 ## Where things are
 
 | What | Where |
@@ -43,5 +60,6 @@ npm run build    # production build into dist/
 | Site name, description, social links | `src/consts.ts` |
 | Colours and typography | `src/styles/global.css` |
 | About page | `src/pages/about-me.astro` |
+| Live comments: section, admin page, API | `src/components/Comments.astro`, `src/pages/admin/comments.astro`, `worker/index.ts` |
 | Comments archived from WordPress | `src/data/comments.json` |
 | WordPress importer (already run) | `scripts/import-wordpress.mjs` |
