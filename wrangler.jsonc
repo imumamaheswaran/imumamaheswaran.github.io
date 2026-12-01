@@ -11,6 +11,8 @@
     { "pattern": "umamaheswaran.com/*", "zone_name": "umamaheswaran.com" },
     { "pattern": "www.umamaheswaran.com/*", "zone_name": "umamaheswaran.com" }
   ],
+  // Branch and pull-request previews (`wrangler preview`). No bindings yet.
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
