@@ -12,3 +12,7 @@ export const SOCIAL_LINKS = [
 // Email, split so it isn't sitting whole in the page source for scrapers.
 // The Email component joins it in the browser.
 export const EMAIL = { user: 'umamaheswaran1', domain: 'gmail.com' };
+
+// Cloudflare Turnstile site key for the comment form's spam check. It's
+// public by design; the matching secret lives in the Worker.
+export const TURNSTILE_SITE_KEY = '0x4AAAAAAGbf-z-mJHjvCpK8';

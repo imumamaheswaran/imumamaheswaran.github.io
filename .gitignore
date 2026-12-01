@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Cloudflare: local secrets, local state, generated Worker types (npm run worker:types)
+.dev.vars
+.wrangler/
+worker/worker-configuration.d.ts

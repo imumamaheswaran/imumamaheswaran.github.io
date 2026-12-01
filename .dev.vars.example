@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `npm run worker:dev`. These are Cloudflare's public
+# Turnstile test keys (always pass), not real secrets.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+ADMIN_TOKEN=dev-admin-token
