@@ -1,5 +1,5 @@
 // Cloudflare deploy config: `npx wrangler deploy` uploads the built dist/
-// folder as static files. The GitHub Action runs it on every push to main.
+// folder as static files. Cloudflare's GitHub integration runs it on every push.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "umamaheswaran",
