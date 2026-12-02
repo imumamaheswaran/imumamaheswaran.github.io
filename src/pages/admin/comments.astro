@@ -4,9 +4,13 @@
 import Base from '../../layouts/Base.astro';
 ---
 
-<Base title="Comments admin" noindex>
+<Base title="Comments admin" noindex wide>
 	<div class="admin" data-admin>
-		<h1>Comments</h1>
+		<section class="intro">
+			<p class="kicker bare"><span class="n">●</span> Admin</p>
+			<h1>Comments.</h1>
+			<p class="lede">Publish, hide, reply to or delete what readers leave on your notes.</p>
+		</section>
 
 		<form class="login" data-login>
 			<label class="field">
@@ -14,7 +18,7 @@ import Base from '../../layouts/Base.astro';
 				<input type="password" name="token" autocomplete="current-password" required />
 			</label>
 			<label class="check"><input type="checkbox" name="remember" checked /> Remember on this device</label>
-			<button type="submit">Sign in</button>
+			<button type="submit" class="primary">Sign in</button>
 		</form>
 
 		<div data-panel hidden>
@@ -25,9 +29,9 @@ import Base from '../../layouts/Base.astro';
 					<button type="button" data-filter="pending" aria-pressed="false">Held</button>
 					<button type="button" data-filter="hidden" aria-pressed="false">Hidden</button>
 				</div>
-				<button type="button" class="link" data-logout>Sign out</button>
+				<button type="button" class="tag" data-logout>Sign out</button>
 			</div>
-			<p class="muted" data-count role="status"></p>
+			<p class="count" data-count role="status"></p>
 			<ol class="items" data-items></ol>
 		</div>
 
@@ -141,7 +145,7 @@ import Base from '../../layouts/Base.astro';
 					const b = document.createElement('button');
 					b.type = 'button';
 					b.textContent = text;
-					if (danger) b.className = 'danger';
+					b.className = danger ? 'tag danger' : 'tag';
 					b.addEventListener('click', async () => {
 						b.disabled = true;
 						try {
@@ -264,18 +268,38 @@ import Base from '../../layouts/Base.astro';
 </script>
 
 <style>
-	.admin {
-		padding: 1rem 0 4rem;
+	.intro {
+		padding: 1rem 0 2rem;
 	}
+	h1 {
+		margin: 0 0 1.25rem;
+		font-size: clamp(2.4rem, 6.5vw, 4.5rem);
+		font-weight: 700;
+		letter-spacing: -0.05em;
+		line-height: 1;
+	}
+	.lede {
+		max-width: 38rem;
+		margin: 0;
+		font-size: 1.15rem;
+		color: var(--muted);
+	}
+	.admin {
+		padding-bottom: 4rem;
+	}
+	[hidden] {
+		display: none !important;
+	}
+
+	/* Sign in: a card like the email signup. */
 	.login {
 		display: grid;
-		gap: 0.75rem;
-		max-width: 22rem;
-	}
-	.login[hidden],
-	[data-panel][hidden],
-	.reply[hidden] {
-		display: none;
+		gap: 0.9rem;
+		max-width: 24rem;
+		padding: 1rem 1.1rem;
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		background: var(--surface);
 	}
 	.field {
 		display: grid;
@@ -285,9 +309,10 @@ import Base from '../../layouts/Base.astro';
 	}
 	.check {
 		font-size: 0.9rem;
+		color: var(--muted);
 	}
 	input[type='password'],
-	textarea {
+	.admin :global(textarea) {
 		font: inherit;
 		font-size: 1rem;
 		padding: 0.45rem 0.7rem;
@@ -296,101 +321,169 @@ import Base from '../../layouts/Base.astro';
 		border: 1px solid var(--rule);
 		border-radius: 6px;
 		width: 100%;
+		min-width: 0;
 	}
-	button {
+	.admin :global(textarea) {
+		resize: vertical;
+	}
+	input:focus-visible,
+	.admin :global(textarea:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
+
+	/* The red button, same as "Bow in" and "Post comment". */
+	.admin :global(.primary) {
+		justify-self: start;
 		font: inherit;
-		font-size: 0.9rem;
 		font-weight: 600;
-		padding: 0.35rem 0.8rem;
-		color: var(--text);
-		background: var(--surface);
-		border: 1px solid var(--rule);
-		border-radius: 6px;
-		cursor: pointer;
-	}
-	button[type='submit'] {
+		padding: 0.45rem 1rem;
 		color: var(--bg);
 		background: var(--accent);
-		border-color: var(--accent);
-		justify-self: start;
+		border: 0;
+		border-radius: 6px;
+		cursor: pointer;
+		transition: transform 0.15s var(--ease-press);
 	}
-	button[aria-pressed='true'] {
-		color: var(--bg);
-		background: var(--text);
-		border-color: var(--text);
+	.admin :global(.primary:active) {
+		transform: scale(0.95) rotate(-1deg);
 	}
-	button.danger {
+	.admin :global(.primary:disabled) {
+		opacity: 0.6;
+		cursor: progress;
+	}
+
+	/* Small mono buttons, like the footer's "Copy". */
+	.admin :global(.tag) {
+		padding: 0.2rem 0.6rem;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--muted);
+		background: none;
+		border: 1px solid var(--rule);
+		cursor: pointer;
+	}
+	.admin :global(.tag:hover),
+	.admin :global(.tag.danger[data-armed='1']) {
 		color: var(--accent);
+		border-color: var(--accent);
 	}
-	button:focus-visible,
-	input:focus-visible,
-	textarea:focus-visible {
-		outline: 2px solid var(--accent);
+	.admin :global(button:focus-visible) {
+		outline: 2px solid var(--text);
 		outline-offset: 2px;
 	}
-	button.link {
-		border: 0;
-		background: none;
-		text-decoration: underline;
-		font-weight: 400;
-		color: var(--muted);
-	}
+
+	/* Filters, like the category pills on Notes. */
 	.bar {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
 		align-items: center;
 		gap: 0.75rem;
-		margin-bottom: 0.75rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--rule);
 	}
 	.filters {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		gap: 0.5rem;
+	}
+	.filters button {
+		font: inherit;
+		font-size: 0.9rem;
+		padding: 0.2rem 0.7rem;
+		color: var(--text);
+		background: none;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		cursor: pointer;
+	}
+	.filters button:hover {
+		border-color: var(--accent);
+	}
+	.filters button[aria-pressed='true'] {
+		color: var(--accent);
+		border-color: var(--accent);
+		background: var(--accent-soft);
+	}
+	.count {
+		margin: 1rem 0 0;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--faint);
+	}
+
+	/* The list. Rows are built by the script, so these styles are global. */
+	[data-panel] {
+		max-width: 52rem;
 	}
 	.items {
 		list-style: none;
 		padding: 0;
 		margin: 0;
 	}
-	.item {
-		padding: 1rem 0;
-		border-top: 1px solid var(--border);
+	.items :global(.item) {
+		padding: 1.25rem 0;
+		border-bottom: 1px solid var(--border);
 	}
-	.item.hidden {
+	.items :global(.item.hidden) {
 		opacity: 0.6;
 	}
-	.meta {
+	.items :global(.meta) {
 		margin: 0 0 0.4rem;
 		font-size: 0.9rem;
+		color: var(--muted);
 		overflow-wrap: anywhere;
 	}
-	.status {
+	.items :global(.meta strong) {
+		color: var(--text);
+	}
+	.items :global(.meta a) {
+		color: var(--blue);
+		text-decoration: none;
+	}
+	.items :global(.status) {
+		margin-left: 0.25rem;
 		font-family: var(--font-mono);
-		font-size: 0.72rem;
+		font-size: 0.7rem;
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
+		color: var(--faint);
+	}
+	.items :global(.item.pending .status) {
 		padding: 0.1rem 0.4rem;
 		border-radius: 4px;
-		background: var(--code-bg);
-	}
-	.item.pending .status {
 		color: var(--accent);
 		background: var(--accent-soft);
 	}
-	.body {
+	.items :global(.body) {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
-		margin: 0 0 0.6rem;
+		margin: 0 0 0.75rem;
 	}
-	.actions {
+	.items :global(.actions) {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		gap: 0.5rem;
 	}
-	.reply {
+	.items :global(.reply[hidden]) {
+		display: none;
+	}
+	.items :global(.reply) {
 		display: grid;
 		gap: 0.5rem;
 		margin-top: 0.75rem;
+	}
+	.message {
+		margin: 1rem 0 0;
+		font-size: 0.9rem;
+	}
+	.message:empty {
+		display: none;
 	}
 	.message.error {
 		color: var(--accent);
