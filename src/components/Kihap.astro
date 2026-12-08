@@ -1,36 +1,47 @@
 ---
 /**
- * An easter egg: type "kihap" anywhere (not in a text field) and a 기합!
+ * Easter eggs: type "kihap" anywhere (not in a text field) and a 기합!
  * bursts onto the screen with a thwack, and the page takes the hit.
+ * Type "vanakkam" and a வணக்கம் greets you instead, softly, no hit.
  * Without motion, the word still appears, just without the shake.
  */
 ---
 
 <div class="kihap-burst" aria-hidden="true" data-kihap-burst transition:persist="kihap-burst">
-	<span class="ko" lang="ko">기합!</span>
-	<span class="en">Kihap!</span>
+	<span class="big" lang="ko" data-big>기합!</span>
+	<span class="en" data-en>Kihap!</span>
 	<span class="ring"></span>
 </div>
 <p class="sr-only" aria-live="polite" data-kihap-live></p>
 
 <script>
-	import { thwack } from '../lib/sound';
+	import { thwack, whoosh } from '../lib/sound';
 
-	const WORD = 'kihap';
+	type Egg = { big: string; lang: string; en: string; hit: boolean };
+	const EGGS: Record<string, Egg> = {
+		kihap: { big: '기합!', lang: 'ko', en: 'Kihap!', hit: true },
+		vanakkam: { big: 'வணக்கம்!', lang: 'ta', en: 'Vanakkam!', hit: false },
+	};
+	const LONGEST = Math.max(...Object.keys(EGGS).map((w) => w.length));
 	let typed = '';
 	let timer = 0;
 
-	function burst() {
+	function burst(egg: Egg) {
 		const el = document.querySelector<HTMLElement>('[data-kihap-burst]');
 		if (!el) return;
+		const big = el.querySelector<HTMLElement>('[data-big]')!;
+		big.textContent = egg.big;
+		big.lang = egg.lang;
+		el.querySelector<HTMLElement>('[data-en]')!.textContent = egg.en;
 		el.classList.remove('go');
 		void el.offsetWidth;
 		el.classList.add('go');
-		thwack();
+		if (egg.hit) thwack();
+		else whoosh();
 		const live = document.querySelector<HTMLElement>('[data-kihap-live]');
-		if (live) live.textContent = 'Kihap!';
+		if (live) live.textContent = egg.en;
 		const main = document.querySelector<HTMLElement>('main');
-		if (main && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		if (egg.hit && main && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			main.animate(
 				[
 					{ transform: 'translate(0, 0)' },
@@ -55,10 +66,11 @@
 			const t = e.target as HTMLElement | null;
 			if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
 			if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
-			typed = (typed + e.key.toLowerCase()).slice(-WORD.length);
-			if (typed === WORD) {
+			typed = (typed + e.key.toLowerCase()).slice(-LONGEST);
+			const word = Object.keys(EGGS).find((w) => typed.endsWith(w));
+			if (word) {
 				typed = '';
-				burst();
+				burst(EGGS[word]);
 			}
 		});
 	}
@@ -81,7 +93,7 @@
 		visibility: visible;
 		animation: burst-in 1.3s var(--ease-out) forwards;
 	}
-	.ko {
+	.big {
 		font-family: var(--font-sans);
 		font-size: clamp(4rem, 16vw, 10rem);
 		font-weight: 800;
@@ -92,6 +104,14 @@
 			4px 4px 0 var(--text),
 			0 20px 40px rgb(0 0 0 / 0.25);
 		transform: rotate(-6deg);
+	}
+	/* Tamil is wider and taller per glyph: smaller, no negative tracking, room for its vowel signs. */
+	.big:lang(ta) {
+		font-family: var(--font-tamil);
+		font-size: clamp(2.6rem, 11vw, 7rem);
+		letter-spacing: 0;
+		line-height: 1.25;
+		transform: rotate(-4deg);
 	}
 	.en {
 		font-family: var(--font-mono);

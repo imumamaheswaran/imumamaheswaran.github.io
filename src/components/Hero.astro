@@ -1,13 +1,67 @@
 ---
-/** Home page hero, drawn like the title sheet of a blueprint. */
+/** Home page hero: the name and words up front; behind them, layered hills with a far gopuram, and the toon sitting on the nearest hilltop. */
 import avatarSvg from '../assets/avatar.svg?raw';
 import Weather from './Weather.astro';
+
+// The Shore Temple at Mamallapuram, as a silhouette against the evening
+// sky: two stepped towers, the taller over the sea-facing shrine, each tier
+// edged with its row of miniature roofs (square kutas at the corners, a
+// barrel-roofed shala in the middle, small domes between), an octagonal
+// dome and finial on top, the low hall between them and the stepped
+// platform. Architecture only, no figures. Every piece is drawn clockwise
+// so the overlapping shapes fill as one.
+const box = (x: number, y: number, w: number, h: number) => `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
+const dome = (x: number, y: number, w: number, h: number) => `M${x} ${y}A${w / 2} ${h} 0 0 1 ${x + w} ${y}Z`;
+
+function roofRow(cx: number, y: number, w: number, k: number) {
+	// kutas at both corners, a shala at the centre, small domes between
+	let d = '';
+	for (const x of [cx - w / 2, cx + w / 2 - k]) d += box(x, y - k * 0.55, k, k * 0.55) + dome(x - 0.4, y - k * 0.55, k + 0.8, k * 0.6);
+	const sw = k * 2.2;
+	d += box(cx - sw / 2, y - k * 0.6, sw, k * 0.6) + dome(cx - sw / 2, y - k * 0.6, sw, k * 0.7);
+	for (const x of [cx - w / 4, cx + w / 4]) d += dome(x - k * 0.45, y, k * 0.9, k * 0.55);
+	return d;
+}
+
+function vimana(cx: number, base: number, wallW: number, wallH: number, tiers: number, w0: number, h0: number, k: number, domeW: number) {
+	let d = box(cx - wallW / 2, base - wallH, wallW, wallH);
+	let y = base - wallH;
+	for (let i = 0; i < tiers; i++) {
+		const w = w0 - ((w0 - domeW * 1.05) * i) / tiers;
+		const h = h0 - i * (h0 * 0.08);
+		// a projecting cornice, the storey above it, then its row of roofs
+		d += box(cx - w / 2 - 2, y - 3, w + 4, 3);
+		d += box(cx - w / 2 + 3, y - h, w - 6, h - 3);
+		d += roofRow(cx, y - h, w - 4, k * (1 - i * 0.07));
+		y -= h + k * 0.5;
+	}
+	// the neck, the octagonal dome with its flared rim, and the finial
+	d += box(cx - domeW * 0.32, y - 4, domeW * 0.64, 5);
+	d += box(cx - domeW / 2 - 1.5, y - 6.5, domeW + 3, 2.5);
+	d += dome(cx - domeW / 2, y - 6.5, domeW, domeW * 0.62);
+	const top = y - 6.5 - domeW * 0.62;
+	d += box(cx - 1.4, top - 9, 2.8, 10);
+	d += dome(cx - 3.2, top - 8, 6.4, 3.6);
+	d += box(cx - 0.7, top - 16, 1.4, 8);
+	return d;
+}
+
+const shore =
+	vimana(206, 166, 60, 40, 5, 72, 15, 7, 24) +
+	vimana(108, 166, 40, 28, 3, 48, 12, 5.5, 17) +
+	// the hall between the towers, with its own little parapet of roofs
+	box(126, 142, 62, 24) +
+	roofRow(157, 142, 56, 5) +
+	// the stepped platform and the posts of the low enclosure wall
+	box(54, 166, 212, 5) +
+	box(40, 171, 240, 6) +
+	[46, 60, 252, 266].map((x) => box(x, 158, 6, 8) + dome(x, 158, 6, 3.5)).join('');
 ---
 
 <section class="hero" aria-labelledby="hero-name">
-	<div class="text">
-		<p class="kicker bare in-1"><span class="n">●</span> Software Architect · India · remote</p>
-		<h1 id="hero-name" aria-label="Umamaheswaran">
+	{/* Who, what, and where to go next, in front. */}
+	<div class="step">
+		<h1 id="hero-name" class="name" aria-label="Umamaheswaran">
 			<span aria-hidden="true">
 				{[...'Umamaheswaran'].map((ch, i) => <span class="ch" style={`--i:${i}`}>{ch}</span>)}<span
 					class="ch dot"
@@ -15,25 +69,25 @@ import Weather from './Weather.astro';
 				>
 			</span>
 		</h1>
-		<div class="dim" aria-hidden="true">
-			<span class="dim-line"></span>
-			<span class="dim-label">15+ years · .NET · React · cloud</span>
-			<span class="dim-line"></span>
+		<p class="title">Software Architect <span>/ Engineering Manager</span></p>
+		<p class="lede">Notes from fifteen years of building software: what worked, what didn't, and what I'm still figuring out.</p>
+		<div class="actions">
+			<a class="btn primary" href="/blog/">Read the notes</a>
+			<a class="btn" href="#how-i-work">How I work</a>
 		</div>
-		<p class="title in-2">Software Architect <span>/ Engineering Manager</span></p>
-		<p class="lede in-2">Notes from fifteen years of building software: what worked, what didn't, and what I'm still figuring out.</p>
-		<div class="actions in-3">
-			<a class="btn primary" href="#how-i-work">How I work</a>
-			<a class="btn" href="/blog/">Read the notes</a>
-		</div>
-		<div class="now in-3">
-			<span class="now-label">Right now</span>
-			<Weather />
+		<p class="spec">15+ years · .NET · React · cloud · India, remote</p>
+		<div class="now-box">
+			<div class="now">
+				<span class="now-label">Right now</span>
+				<Weather />
+			</div>
+			<p class="caption" data-caption>Fig. 1 — The architect, off duty</p>
 		</div>
 	</div>
 
-	<figure class="figure in-3" data-scene>
-		{/* Scenery behind the toon, switched on by the local time and weather. */}
+	{/* Behind the words: layered hills under the time-and-weather sky, a
+	    small gopuram on the far ridge, and the toon on the nearest hilltop. */}
+	<div class="scene" data-scene>
 		<div class="sky" aria-hidden="true">
 			<svg class="sun" viewBox="0 0 100 100">
 				<g class="rays">
@@ -51,26 +105,77 @@ import Weather from './Weather.astro';
 			<div class="mist"><i /><i /><i /></div>
 			<span class="flash"></span>
 		</div>
-		<svg class="umbrella" viewBox="0 0 200 150" aria-hidden="true">
-			<path class="canopy" d="M10 70 Q100 -10 190 70 Q167 58 145 70 Q122 58 100 70 Q77 58 55 70 Q32 58 10 70 Z" />
-			<path class="ribs" d="M100 6 L55 70 M100 6 L100 70 M100 6 L145 70" />
-			<path class="handle" d="M100 70 V140 Q100 150 90 148" />
+
+		<svg class="hills" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">
+			<path class="h-far" d="M0 170C140 110 300 120 420 170C520 210 600 150 720 130C860 106 980 150 1080 122C1200 88 1320 92 1440 130V400H0Z" />
+			<path class="h-mid" d="M0 250C160 200 320 210 470 250C600 284 700 230 820 220C960 208 1060 250 1180 246C1300 242 1380 205 1440 212V400H0Z" />
+			<path class="h-near" d="M0 330C220 300 460 300 680 320C820 333 920 300 1020 268C1120 236 1240 230 1340 250C1390 260 1420 270 1440 276V400H0Z" />
 		</svg>
-		<span class="zzz" aria-hidden="true"><b>z</b><b>z</b><b>Z</b></span>
-		<button type="button" class="toon" data-toon aria-label="Say hello to toon Uma">
-			<span class="toon-body" set:html={avatarSvg} />
-			<span class="bubble" data-bubble aria-live="polite"></span>
-			<span class="callout c1" aria-hidden="true"><span>Black belt</span></span>
-			<span class="callout c2" aria-hidden="true"><span>Architect</span></span>
-		</button>
-		<figcaption class="mono" data-caption>Fig. 1 — The architect, off duty</figcaption>
-	</figure>
+		<div class="shore-wrap" aria-hidden="true">
+			<svg class="shore" viewBox="0 0 320 196">
+				<path class="temple" d={shore} />
+				{/* the sea at its feet */}
+				<g class="sea">
+					<path d="M18 182H302" />
+					<path d="M44 188H150M176 188H276" />
+					<path d="M76 194H132M188 194H240" />
+				</g>
+			</svg>
+		</div>
+
+		<div class="perch">
+			<svg class="umbrella" viewBox="0 0 200 150" aria-hidden="true">
+				<path class="canopy" d="M10 70 Q100 -10 190 70 Q167 58 145 70 Q122 58 100 70 Q77 58 55 70 Q32 58 10 70 Z" />
+				<path class="ribs" d="M100 6 L55 70 M100 6 L100 70 M100 6 L145 70" />
+				<path class="handle" d="M100 70 V140 Q100 150 90 148" />
+			</svg>
+			<span class="zzz" aria-hidden="true"><b>z</b><b>z</b><b>Z</b></span>
+			<button type="button" class="toon" data-toon aria-label="Say hello to toon Uma">
+				<span class="toon-body" set:html={avatarSvg} />
+				<span class="bubble" data-bubble aria-live="polite"></span>
+			</button>
+		</div>
+	</div>
 </section>
 
 <script>
 	import { whoosh } from '../lib/sound';
 
-	const LINES = ['Hello!', 'Taekwondo!', 'Stance first.', 'Ship it small.', 'Draw the boxes first.'];
+	// Depth: the hills and the far tower drift a little with the pointer,
+	// nearer layers further. Fine pointers only, never under reduced motion.
+	{
+		const scene = document.querySelector<HTMLElement>('.hero .scene');
+		const calm = matchMedia('(prefers-reduced-motion: reduce)');
+		const fine = matchMedia('(hover: hover) and (pointer: fine)');
+		if (scene && fine.matches && !calm.matches) {
+			let frame = 0;
+			window.addEventListener(
+				'pointermove',
+				(e) => {
+					cancelAnimationFrame(frame);
+					frame = requestAnimationFrame(() => {
+						const x = (e.clientX / innerWidth - 0.5) * 2;
+						const y = (e.clientY / innerHeight - 0.5) * 2;
+						scene.style.setProperty('--sx', x.toFixed(3));
+						scene.style.setProperty('--sy', y.toFixed(3));
+					});
+				},
+				{ passive: true },
+			);
+		}
+	}
+
+	// The toon says hello, now and then in Tamil.
+	const LINES: { text: string; lang?: string }[] = [
+		{ text: 'வணக்கம்!', lang: 'ta' },
+		{ text: 'Hello!' },
+		{ text: 'Taekwondo!' },
+		{ text: 'Stance first.' },
+		{ text: 'சாப்பிட்டீங்களா?', lang: 'ta' },
+		{ text: 'Ship it small.' },
+		{ text: 'Draw the boxes first.' },
+		{ text: 'நன்றி!', lang: 'ta' },
+	];
 	function init() {
 		const toon = document.querySelector<HTMLButtonElement>('[data-toon]');
 		if (!toon || toon.dataset.ready) return;
@@ -79,7 +184,10 @@ import Weather from './Weather.astro';
 		let n = 0;
 		let timer = 0;
 		toon.addEventListener('click', () => {
-			bubble.textContent = LINES[n++ % LINES.length];
+			const line = LINES[n++ % LINES.length];
+			bubble.textContent = line.text;
+			if (line.lang) bubble.lang = line.lang;
+			else bubble.removeAttribute('lang');
 			toon.classList.remove('pop');
 			void toon.offsetWidth;
 			toon.classList.add('pop');
@@ -90,7 +198,7 @@ import Weather from './Weather.astro';
 	}
 	document.addEventListener('astro:page-load', init);
 
-	// ── Scene: the toon dresses for the time and weather in Attur ──
+	// ── Scene: the toon dresses for the local time and weather ──
 	type Wx = { t: number; code: number; day: boolean; icon: string };
 	const SCENES = ['sleep', 'night', 'rain', 'storm', 'sunny', 'hot', 'cloudy', 'mist'];
 
@@ -137,10 +245,10 @@ import Weather from './Weather.astro';
 
 	function applyScene() {
 		const fig = document.querySelector<HTMLElement>('[data-scene]');
+		const cap = document.querySelector<HTMLElement>('[data-caption]');
 		if (!fig) return;
 		const { on, caption } = pick(((window as any).__wx as Wx) ?? null);
 		for (const s of SCENES) fig.classList.toggle(`s-${s}`, on.includes(s));
-		const cap = fig.querySelector<HTMLElement>('[data-caption]');
 		if (cap) cap.textContent = caption;
 	}
 
@@ -153,19 +261,121 @@ import Weather from './Weather.astro';
 </script>
 
 <style>
+	/* The words stand in front; behind them, a full-width scene of layered
+	   hills under the time-and-weather sky, with the toon on the nearest
+	   hilltop. The nearest hill is the page itself, so the hero flows into
+	   the content below it. */
 	.hero {
-		display: grid;
-		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-		gap: clamp(2rem, 5vw, 4rem);
-		align-items: center;
-		min-height: min(78vh, 46rem);
-		padding: 2rem 0 4rem;
+		--hills: clamp(14rem, 28vw, 24rem);
+		position: relative;
+		padding: 2rem 0 calc(var(--hills) * 0.5);
+		margin-bottom: 3rem;
 	}
-	h1 {
-		margin: 0;
-		font-size: clamp(2.3rem, 5.6vw, 4.4rem);
+	.scene {
+		position: absolute;
+		z-index: 0;
+		top: -2rem;
+		bottom: 0;
+		left: 50%;
+		width: 100vw;
+		translate: -50% 0;
+		pointer-events: none;
+		background: linear-gradient(color-mix(in srgb, var(--text) 4%, var(--bg)), var(--bg) 80%);
+	}
+	.hills {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		height: var(--hills);
+		overflow: visible;
+	}
+	.hills path {
+		transition: translate 0.9s var(--ease-out);
+	}
+	.h-far {
+		fill: color-mix(in srgb, var(--text) 13%, var(--bg));
+		translate: calc(var(--sx, 0) * -6px) 0;
+	}
+	.h-mid {
+		fill: color-mix(in srgb, var(--text) 7%, var(--bg));
+		translate: calc(var(--sx, 0) * -12px) 0;
+	}
+	.h-near {
+		fill: var(--bg);
+	}
+	/* The Shore Temple on the far ridge, dark against a warm evening glow:
+	   the one landmark in the landscape. */
+	.shore-wrap {
+		position: absolute;
+		left: 63%;
+		bottom: calc(var(--hills) * 0.6);
+		width: clamp(11rem, 22vw, 21rem);
+		translate: calc(-50% + var(--sx, 0) * -8px) 0;
+		transition: translate 0.9s var(--ease-out);
+	}
+	.shore-wrap::before {
+		content: '';
+		position: absolute;
+		inset: -35% -30% 10%;
+		z-index: -1;
+		background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 26%, transparent), transparent);
+		filter: blur(10px);
+	}
+	.shore {
+		display: block;
+		width: 100%;
+		overflow: visible;
+	}
+	/* A true silhouette in both themes, rim-lit by the glow behind it. */
+	.temple {
+		fill: color-mix(in srgb, var(--belt) 78%, var(--bg));
+		stroke: color-mix(in srgb, var(--accent) 40%, transparent);
+		stroke-width: 0.8;
+		stroke-linejoin: round;
+	}
+	.sea {
+		fill: none;
+		stroke: color-mix(in srgb, var(--blue) 45%, var(--bg));
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.sea path {
+			animation: shimmer 4s ease-in-out infinite;
+		}
+		.sea path:nth-child(2) {
+			animation-delay: 1.3s;
+		}
+		.sea path:nth-child(3) {
+			animation-delay: 2.6s;
+		}
+	}
+	@keyframes shimmer {
+		50% {
+			opacity: 0.35;
+			transform: translateX(6px);
+		}
+	}
+
+	/* The toon sits on the nearest hilltop. */
+	.perch {
+		position: absolute;
+		z-index: 2;
+		left: 82.6%;
+		bottom: calc(var(--hills) * 0.4 - 0.4rem);
+		width: clamp(9rem, 15vw, 14rem);
+		translate: -50% 0;
+		pointer-events: auto;
+	}
+
+	.name {
+		margin: 0 0 0.9rem;
+		color: var(--text);
+		font-family: var(--font-display);
+		font-size: clamp(2.4rem, 11vw, 5.75rem);
 		font-weight: 700;
-		letter-spacing: -0.055em;
+		letter-spacing: -0.04em;
 		line-height: 0.95;
 		white-space: nowrap;
 	}
@@ -174,146 +384,24 @@ import Weather from './Weather.astro';
 	}
 	.ch {
 		display: inline-block;
-		animation: rise 0.8s var(--ease-out) both;
-		animation-delay: calc(var(--i) * 28ms + 80ms);
+		animation: carve 0.7s var(--ease-out) both;
+		animation-delay: calc(var(--i) * 35ms + 0.52s);
 	}
-	@keyframes rise {
+	@keyframes carve {
 		from {
 			opacity: 0;
-			transform: translateY(0.45em);
+			filter: blur(4px);
+			transform: translateY(0.35em);
 		}
 	}
 
-	/* A drafting dimension line under the name. */
-	.dim {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		margin: 1.1rem 0 1.75rem;
-		max-width: 34rem;
-		color: var(--blue);
-		animation: fade 0.6s var(--ease-out) 0.6s both;
-	}
-	.dim-line {
+	.step {
 		position: relative;
-		flex: 1;
-		height: 1px;
-		background: currentColor;
-		opacity: 0.6;
-		transform-origin: center;
-		animation: grow 0.8s var(--ease-out) 0.7s both;
-	}
-	.dim-line:first-child::before,
-	.dim-line:last-child::after {
-		content: '';
-		position: absolute;
-		top: -5px;
-		width: 1px;
-		height: 11px;
-		background: currentColor;
-	}
-	.dim-line:first-child::before {
-		left: 0;
-	}
-	.dim-line:last-child::after {
-		right: 0;
-	}
-	.dim-label {
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		white-space: nowrap;
-	}
-	@keyframes grow {
-		from {
-			transform: scaleX(0);
-		}
-	}
-	@keyframes fade {
-		from {
-			opacity: 0;
-		}
-	}
-
-	.title {
-		margin: 0 0 0.75rem;
-		font-size: clamp(1.25rem, 2.6vw, 1.6rem);
-		font-weight: 600;
-		letter-spacing: -0.02em;
-	}
-	.title span {
-		color: var(--muted);
-		font-weight: 400;
-	}
-	.lede {
-		max-width: 32rem;
-		margin: 0 0 2rem;
-		color: var(--muted);
-		font-size: 1.1rem;
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-	}
-	.btn {
-		display: inline-flex;
-		align-items: center;
-		min-height: 2.75rem;
-		padding: 0 1.2rem;
-		border: 1px solid var(--text);
-		color: var(--text);
-		font-family: var(--font-mono);
-		font-size: 0.8rem;
-		font-weight: 500;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		text-decoration: none;
-		transition:
-			background 0.2s,
-			color 0.2s;
-	}
-	.btn:hover {
-		background: var(--text);
-		color: var(--bg);
-	}
-	.btn.primary {
-		background: var(--text);
-		color: var(--bg);
-	}
-	.btn.primary:hover {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: #fff;
-	}
-	.now {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem 0.75rem;
-		margin-top: 1.75rem;
-		padding-top: 1rem;
-		border-top: 1px solid var(--rule);
-		max-width: 32rem;
-	}
-	.now-label {
-		font-family: var(--font-mono);
-		font-size: 0.68rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--faint);
-	}
-	.in-1,
-	.in-2,
-	.in-3 {
-		animation: fade-up 0.8s var(--ease-out) both;
-	}
-	.in-2 {
-		animation-delay: 0.45s;
-	}
-	.in-3 {
-		animation-delay: 0.65s;
+		z-index: 2;
+		display: grid;
+		justify-items: start;
+		max-width: 42rem;
+		animation: fade-up 0.8s var(--ease-out) 0.35s both;
 	}
 	@keyframes fade-up {
 		from {
@@ -321,13 +409,108 @@ import Weather from './Weather.astro';
 			transform: translateY(14px);
 		}
 	}
+	.title {
+		margin: 0 0 1.1rem;
+		font-family: var(--font-display);
+		font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+	}
+	.title span {
+		color: var(--muted);
+		font-weight: 400;
+	}
+	.lede {
+		max-width: 34ch;
+		margin: 0 0 2rem;
+		color: var(--muted);
+		font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+		line-height: 1.55;
+		text-wrap: pretty;
+	}
+	.spec {
+		margin: 1.5rem 0 0;
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.65rem;
+	}
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.9rem;
+		padding: 0 1.3rem;
+		border-radius: 10px;
+		background: var(--surface);
+		box-shadow:
+			inset 0 0 0 1px var(--rule),
+			0 1px 2px -1px rgb(0 0 0 / 0.15);
+		color: var(--text);
+		font-size: 1rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition:
+			background 0.2s,
+			box-shadow 0.2s,
+			translate 0.3s var(--ease-out);
+	}
+	.btn:hover {
+		translate: 0 -2px;
+		box-shadow:
+			inset 0 0 0 1px var(--faint),
+			0 8px 18px -10px rgb(0 0 0 / 0.35);
+	}
+	.btn.primary {
+		background: var(--accent);
+		box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, transparent);
+		color: var(--lime);
+	}
+	.btn.primary:hover {
+		background: color-mix(in srgb, var(--accent) 82%, var(--text));
+	}
+	.btn:focus-visible {
+		outline: none;
+		box-shadow:
+			0 0 0 2px var(--bg),
+			0 0 0 4px var(--accent);
+	}
 
-	/* ── Scenery ─────────────────────────────────────────── */
+	.now-box {
+		margin-top: 2.25rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--rule);
+		animation: fade-up 0.8s var(--ease-out) 0.6s both;
+	}
+	.now {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.25rem 0.6rem;
+	}
+	.now-label {
+		color: var(--muted);
+		font-size: 0.9rem;
+		font-weight: 550;
+	}
+	.caption {
+		margin: 0.35rem 0 0;
+		color: var(--faint);
+		font-size: 0.88rem;
+	}
+
+	/* The sky, top right: sun, moon, clouds, rain, mist and lightning. */
 	.sky {
 		position: absolute;
-		inset: -12% -14% 8%;
-		pointer-events: none;
 		z-index: 0;
+		top: 6%;
+		right: 5%;
+		width: min(30rem, 42vw);
+		height: 48%;
+		pointer-events: none;
 	}
 	.sky > *,
 	.umbrella,
@@ -338,8 +521,8 @@ import Weather from './Weather.astro';
 	.sun {
 		position: absolute;
 		top: 0;
-		right: 2%;
-		width: 34%;
+		right: 0;
+		width: 26%;
 	}
 	.sun circle {
 		fill: #f6c445;
@@ -359,8 +542,8 @@ import Weather from './Weather.astro';
 	.moon {
 		position: absolute;
 		top: 2%;
-		left: 4%;
-		width: 26%;
+		right: 0;
+		width: 22%;
 	}
 	.moon path {
 		fill: #f3e7b8;
@@ -412,8 +595,8 @@ import Weather from './Weather.astro';
 		left: var(--x);
 		width: 1.5px;
 		height: 14px;
-		background: color-mix(in srgb, var(--blue) 70%, transparent);
 		border-radius: 1px;
+		background: color-mix(in srgb, var(--blue) 70%, transparent);
 		animation: fall var(--t) linear var(--d) infinite;
 	}
 	@keyframes fall {
@@ -424,12 +607,6 @@ import Weather from './Weather.astro';
 	.mist {
 		position: absolute;
 		inset: 20% 0 0;
-	}
-	/* On phones the sky reaches past the screen edge; keep it from adding a sideways scroll. */
-	@media (max-width: 600px) {
-		.hero {
-			overflow-x: clip;
-		}
 	}
 	.mist i {
 		position: absolute;
@@ -455,14 +632,27 @@ import Weather from './Weather.astro';
 		background: #fff;
 		mix-blend-mode: overlay;
 	}
+	@keyframes flash {
+		0%,
+		90%,
+		94%,
+		100% {
+			opacity: 0;
+		}
+		91%,
+		93% {
+			opacity: 0.8;
+		}
+	}
+
 	.umbrella {
 		position: absolute;
-		top: -16%;
-		left: 2%;
+		z-index: 0;
+		top: -30%;
+		left: 4%;
 		width: 92%;
 		transform: rotate(-8deg);
 		transform-origin: 50% 4%;
-		z-index: 0;
 		pointer-events: none;
 	}
 	.canopy {
@@ -480,31 +670,31 @@ import Weather from './Weather.astro';
 	}
 	.zzz {
 		position: absolute;
-		top: 8%;
-		right: 14%;
 		z-index: 2;
+		top: 0;
+		right: 8%;
+		color: var(--blue);
 		font-family: var(--font-mono);
 		font-weight: 600;
-		color: var(--blue);
 		pointer-events: none;
 	}
 	.zzz b {
 		position: absolute;
-		animation: snooze 3s ease-in infinite;
 		opacity: 0;
+		animation: snooze 3s ease-in infinite;
 	}
 	.zzz b:nth-child(2) {
-		animation-delay: 1s;
 		font-size: 1.2em;
+		animation-delay: 1s;
 	}
 	.zzz b:nth-child(3) {
-		animation-delay: 2s;
 		font-size: 1.5em;
+		animation-delay: 2s;
 	}
 	@keyframes snooze {
 		0% {
 			opacity: 0;
-			transform: translate(0, 0);
+			transform: translate(0);
 		}
 		20% {
 			opacity: 1;
@@ -515,6 +705,7 @@ import Weather from './Weather.astro';
 		}
 	}
 
+	/* Scene states, set from the local time and weather. */
 	.s-sunny .sun,
 	.s-night .moon,
 	.s-cloudy .cloud,
@@ -533,18 +724,6 @@ import Weather from './Weather.astro';
 	.s-storm .flash {
 		animation: flash 6s infinite;
 	}
-	@keyframes flash {
-		0%,
-		90%,
-		94%,
-		100% {
-			opacity: 0;
-		}
-		91%,
-		93% {
-			opacity: 0.8;
-		}
-	}
 	.s-sunny :global(.shades),
 	.s-hot :global(.sweat),
 	.s-sleep :global(.eyes-closed),
@@ -556,7 +735,6 @@ import Weather from './Weather.astro';
 	.s-sleep :global(.mouth-smile) {
 		display: none;
 	}
-	/* Asleep: head drops a little and breathing slows. */
 	.s-sleep .toon-body {
 		animation: doze 5s ease-in-out infinite;
 	}
@@ -566,13 +744,6 @@ import Weather from './Weather.astro';
 		}
 	}
 
-	/* Fig. 1: the toon, with drafting callouts. */
-	.figure {
-		position: relative;
-		margin: 0;
-		justify-self: center;
-		width: min(100%, 20rem);
-	}
 	.toon {
 		position: relative;
 		z-index: 1;
@@ -613,7 +784,6 @@ import Weather from './Weather.astro';
 			transform: scaleY(0.1);
 		}
 	}
-	/* Hover: a gentle zoom in. */
 	.toon:hover .toon-body {
 		animation: zoom-in 0.6s var(--ease-out) forwards;
 	}
@@ -636,14 +806,16 @@ import Weather from './Weather.astro';
 	}
 	.bubble {
 		position: absolute;
-		top: 2%;
-		left: -8%;
+		top: -4%;
+		right: 70%;
 		padding: 0.4rem 0.75rem;
-		border: 1px solid var(--text);
-		background: var(--bg);
+		border: 1px solid var(--rule);
+		border-radius: 12px 12px 2px 12px;
+		background: var(--surface);
+		box-shadow: 0 8px 18px -10px rgb(0 0 0 / 0.35);
 		color: var(--text);
-		font-family: var(--font-mono);
-		font-size: 0.8rem;
+		font-size: 0.85rem;
+		font-weight: 600;
 		white-space: nowrap;
 		opacity: 0;
 		transform: translateY(8px);
@@ -652,77 +824,58 @@ import Weather from './Weather.astro';
 			transform 0.35s var(--ease-press);
 		pointer-events: none;
 	}
+	.bubble:lang(ta) {
+		font-size: 0.95rem;
+	}
 	.pop .bubble {
 		opacity: 1;
 		transform: none;
 	}
-	.callout {
-		position: absolute;
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-family: var(--font-mono);
-		font-size: 0.68rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--blue);
-		white-space: nowrap;
-		pointer-events: none;
+
+	/* Scroll depth: the far hills fall behind as the page scrolls away. */
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: scroll()) {
+			.h-far,
+			.shore-wrap {
+				animation: far-drift linear both;
+				animation-timeline: scroll(root);
+				animation-range: 0 100vh;
+			}
+		}
 	}
-	.callout::before {
-		content: '';
-		width: 2rem;
-		height: 1px;
-		background: currentColor;
-		opacity: 0.7;
-	}
-	.callout::after {
-		content: '';
-		position: absolute;
-		left: -3px;
-		width: 6px;
-		height: 6px;
-		border-radius: 50%;
-		background: currentColor;
-	}
-	.c1 {
-		right: 92%;
-		top: 88%;
-		flex-direction: row-reverse;
-	}
-	.c1::after {
-		left: auto;
-		right: -3px;
-	}
-	.c2 {
-		left: 67%;
-		top: 30%;
-	}
-	figcaption {
-		margin-top: 0.75rem;
-		padding-top: 0.6rem;
-		border-top: 1px solid var(--rule);
-		font-size: 0.7rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--faint);
-		text-align: center;
+	@keyframes far-drift {
+		to {
+			transform: translateY(12%);
+		}
 	}
 
-	@media (max-width: 820px) {
+	/* Phones and narrow windows: smaller hills, the toon tucked to the right. */
+	@media (max-width: 900px) {
+		/* The hills sit fully below the words here, so the toon never covers them. */
 		.hero {
-			grid-template-columns: 1fr;
-			min-height: 0;
-			padding-top: 0.5rem;
+			--hills: 12rem;
+			padding-bottom: calc(var(--hills) + 1rem);
+			margin-bottom: 2rem;
 		}
-		.figure {
-			width: min(80%, 16rem);
+		.perch {
+			width: 7.5rem;
 		}
-		.callout {
-			display: none;
+		.shore-wrap {
+			left: 38%;
+			width: 12rem;
+		}
+		.sky {
+			top: auto;
+			bottom: calc(var(--hills) * 0.55);
+			width: 55vw;
+			height: 9rem;
 		}
 	}
+
 	@media (prefers-reduced-motion: reduce) {
+		.ch,
+		.step,
+		.now-box,
 		.toon-body,
 		.toon-body :global(.eyes),
 		.sky *,

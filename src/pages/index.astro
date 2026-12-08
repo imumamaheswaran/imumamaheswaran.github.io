@@ -15,7 +15,7 @@ const latest = posts.slice(0, 4);
 	<Hero />
 
 	<section class="writing" aria-labelledby="writing-heading" data-reveal>
-		<p class="kicker"><span class="n">01</span> Notes</p>
+		<span class="steps" aria-hidden="true"></span>
 		<div class="row">
 			<h2 id="writing-heading">Latest notes.</h2>
 			<a class="all" href="/blog/">All {posts.length} notes →</a>
@@ -26,7 +26,7 @@ const latest = posts.slice(0, 4);
 		</div>
 	</section>
 
-	<HowIWork n="02" />
+	<HowIWork />
 
 	<Recommendations n="03" />
 
@@ -52,10 +52,7 @@ const latest = posts.slice(0, 4);
 		max-width: 52rem;
 	}
 	.all {
-		font-family: var(--font-mono);
-		font-size: 0.8rem;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
+		font-size: 0.95rem;
 		white-space: nowrap;
 		color: var(--blue);
 		text-decoration: none;

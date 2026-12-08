@@ -1,4 +1,5 @@
 ---
+import Gopuram from '../../components/Gopuram.astro';
 // Same URLs as WordPress category archives: /category/<name>/
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
@@ -22,9 +23,54 @@ export async function getStaticPaths() {
 const { name, posts } = Astro.props as { name: string; posts: Post[] };
 ---
 
-<Base title={name} description={`Notes about ${name}.`}>
-	<p class="muted"><a href="/blog/">← All notes</a></p>
-	<h1>{name}</h1>
-	<p class="muted">{posts.length} {posts.length === 1 ? 'note' : 'notes'}</p>
-	<PostList posts={posts} />
+<Base title={name} description={`Notes about ${name}.`} wide>
+	<section class="intro">
+		<Gopuram variant="crest" class="page-crest" />
+		<h1>{name}</h1>
+		<p class="meta">
+			{posts.length} {posts.length === 1 ? 'note' : 'notes'} · <a href="/blog/">← All notes</a>
+		</p>
+		<span class="plinth" aria-hidden="true"></span>
+	</section>
+	<div class="list">
+		<PostList posts={posts} />
+	</div>
 </Base>
+
+<style>
+	/* The same page head as the notes index, so a topic reads as part of it. */
+	.intro {
+		padding: 1rem 0 2.5rem;
+	}
+	.kicker a {
+		color: inherit;
+		text-decoration: none;
+	}
+	.kicker a:hover {
+		color: var(--accent);
+	}
+	h1 {
+		margin: 0 0 1.25rem;
+		font-size: clamp(2.4rem, 6.5vw, 4.5rem);
+		font-weight: 700;
+		letter-spacing: -0.012em;
+		line-height: 1;
+		overflow-wrap: anywhere;
+	}
+	.meta {
+		margin: 0;
+		font-size: 0.92rem;
+		color: var(--faint);
+	}
+	.meta a {
+		color: var(--blue);
+		text-decoration: none;
+	}
+	.meta a:hover {
+		color: var(--accent);
+	}
+	.list {
+		max-width: 52rem;
+		margin-bottom: 4rem;
+	}
+</style>

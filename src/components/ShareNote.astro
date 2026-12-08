@@ -1,0 +1,197 @@
+---
+/**
+ * "Pass it on": share a note on LinkedIn, X, Bluesky, Threads, Reddit,
+ * Hacker News, WhatsApp or by email, or copy its link. On phones and other
+ * devices with a share sheet, a "More" button opens it for everything else.
+ *
+ * Every option is a plain link, so sharing works without JavaScript; the
+ * script only adds copy-link and the native share sheet.
+ */
+interface Props {
+	url: string;
+	title: string;
+	/** The X handle to credit, without the @. */
+	via?: string;
+}
+const { url, title, via = 'imumamaheswaran' } = Astro.props;
+const u = encodeURIComponent(url);
+const t = encodeURIComponent(title);
+const both = encodeURIComponent(`${title} ${url}`);
+
+const targets = [
+	{ id: 'linkedin', name: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+	{ id: 'x', name: 'X', href: `https://x.com/intent/post?url=${u}&text=${t}&via=${via}` },
+	{ id: 'bluesky', name: 'Bluesky', href: `https://bsky.app/intent/compose?text=${both}` },
+	{ id: 'threads', name: 'Threads', href: `https://www.threads.com/intent/post?text=${both}` },
+	{ id: 'reddit', name: 'Reddit', href: `https://www.reddit.com/submit?url=${u}&title=${t}` },
+	{ id: 'hn', name: 'Hacker News', href: `https://news.ycombinator.com/submitlink?u=${u}&t=${t}` },
+	{ id: 'whatsapp', name: 'WhatsApp', href: `https://wa.me/?text=${both}` },
+	{ id: 'email', name: 'Email', href: `mailto:?subject=${t}&body=${encodeURIComponent(`I thought you'd like this:\n\n${title}\n${url}`)}` },
+];
+
+// Simple line glyphs in the site's drawn style, not brand logos. Each button
+// also carries the platform's name, so the glyph never has to stand alone.
+const icons: Record<string, string> = {
+	linkedin: '<path d="M5 9v10M5 5v.01M10 19v-6a3 3 0 0 1 6 0v6M10 9v10"/>',
+	x: '<path d="M5 4l14 16M19 4L5 20"/>',
+	bluesky: '<path d="M12 11C10 7 6.5 4 4 4.5 2.5 5 3 9 4.5 11c1.3 1.6 3.5 2 5.5 1.5-2.5 1-4 3-2.5 5 1.5 2 4-1 4.5-3.5.5 2.5 3 5.5 4.5 3.5 1.5-2 0-4-2.5-5 2 .5 4.2.1 5.5-1.5C21 9 21.5 5 20 4.5 17.5 4 14 7 12 11z"/>',
+	threads: '<path d="M16 11.5c-.5-2.5-2-3.5-4-3.5-2.5 0-4 2-4 4s1.5 3.5 3.5 3.5c3 0 4.5-2 4.5-5.5 0-4-2.5-6.5-6-6.5S4 6.5 4 12s3 8 8 8c3 0 5.5-1.5 6.5-4"/>',
+	reddit: '<circle cx="12" cy="14" r="6"/><path d="M12 8l1.5-4.5 4 1"/><circle cx="18.5" cy="4.5" r="1"/><path d="M9.5 16.5c1.5 1 3.5 1 5 0M9.5 13v.01M14.5 13v.01"/>',
+	hn: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.5 8l3.5 5 3.5-5M12 13v4"/>',
+	whatsapp: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z"/>',
+	email: '<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 6.5l8 6 8-6"/>',
+	copy: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+	more: '<path d="M12 4v11M8 8l4-4 4 4"/><path d="M6 12v7h12v-7"/>',
+};
+---
+
+<section class="share" aria-labelledby="share-h" data-share data-url={url} data-title={title}>
+	<p id="share-h" class="share-h">Pass it on</p>
+	<ul>
+		{
+			targets.map((s) => (
+				<li>
+					<a
+						class="chip"
+						href={s.href}
+						{...(s.id === 'email' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+						aria-label={s.id === 'email' ? 'Share by email' : `Share on ${s.name} (opens in a new tab)`}
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[s.id]} />
+						<span>{s.name}</span>
+					</a>
+				</li>
+			))
+		}
+		<li>
+			<button type="button" class="chip" data-share-copy>
+				<svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.copy} />
+				<span data-share-copy-label>Copy link</span>
+			</button>
+		</li>
+		<li hidden data-share-native-item>
+			<button type="button" class="chip" data-share-native>
+				<svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons.more} />
+				<span>More…</span>
+			</button>
+		</li>
+	</ul>
+	<p class="sr-only" role="status" data-share-status></p>
+</section>
+
+<script>
+	function init() {
+		document.querySelectorAll<HTMLElement>('[data-share]:not([data-ready])').forEach((box) => {
+			box.dataset.ready = '';
+			const url = box.dataset.url!;
+			const title = box.dataset.title!;
+			const status = box.querySelector<HTMLElement>('[data-share-status]')!;
+
+			const copy = box.querySelector<HTMLButtonElement>('[data-share-copy]')!;
+			const copyLabel = copy.querySelector<HTMLElement>('[data-share-copy-label]')!;
+			let reset = 0;
+			copy.addEventListener('click', async () => {
+				try {
+					await navigator.clipboard.writeText(url);
+				} catch {
+					status.textContent = 'Could not copy. The link is ' + url;
+					return;
+				}
+				clearTimeout(reset);
+				copy.classList.add('done');
+				copyLabel.textContent = 'Copied';
+				status.textContent = 'Link copied';
+				reset = window.setTimeout(() => {
+					copy.classList.remove('done');
+					copyLabel.textContent = 'Copy link';
+					status.textContent = '';
+				}, 1800);
+			});
+
+			// The device's own share sheet, where there is one (mostly phones).
+			const data = { title, url };
+			if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+				box.querySelector<HTMLElement>('[data-share-native-item]')!.hidden = false;
+				box.querySelector<HTMLButtonElement>('[data-share-native]')!.addEventListener('click', () => {
+					// Dismissing the sheet rejects; that's not an error worth showing.
+					navigator.share(data).catch(() => {});
+				});
+			}
+		});
+	}
+	document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+	.share {
+		margin-top: 2.5rem;
+		padding-top: 1.25rem;
+		border-top: 1px dashed var(--rule);
+	}
+	.share-h {
+		margin: 0 0 0.85rem;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--faint);
+	}
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		min-height: 2.25rem;
+		padding: 0.35rem 0.75rem 0.35rem 0.6rem;
+		border: 1px solid var(--rule);
+		border-radius: 8px;
+		background: var(--bg);
+		box-shadow: 0 3px 8px -4px rgb(0 0 0 / 0.3);
+		color: var(--muted);
+		font: inherit;
+		font-size: 0.85rem;
+		line-height: 1;
+		text-decoration: none;
+		cursor: pointer;
+		transition:
+			transform 0.2s var(--ease-press),
+			color 0.2s,
+			border-color 0.2s;
+	}
+	.chip svg {
+		flex: none;
+		width: 1.05rem;
+		height: 1.05rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.chip:hover,
+	.chip.done {
+		transform: translateY(-2px) rotate(-2deg);
+		color: var(--accent);
+		border-color: var(--accent);
+	}
+	.chip:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.chip {
+			transition: none;
+		}
+		.chip:hover,
+		.chip.done {
+			transform: none;
+		}
+	}
+</style>

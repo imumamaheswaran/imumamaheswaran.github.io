@@ -1,156 +1,127 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 50 320 410" width="320" height="410" class="toon-svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" width="240" height="280" class="toon-svg">
 <style>.tu-acc{display:none}</style>
-<g transform="translate(60 60)">
-<g stroke="#1a1210" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-  <!-- neck: short and solid, in shadow under the jaw -->
-  <path d="M76 150 C78 172 76 186 68 196 L132 196 C124 186 122 172 124 150 Z" fill="#9c6446"/>
-  <!-- ears -->
-  <path d="M56 106 C45 101 42 117 45 126 C47 133 53 136 58 133 Z" fill="#b77e5c"/>
-  <path d="M144 106 C155 101 158 117 155 126 C153 133 147 136 142 133 Z" fill="#b77e5c"/>
-  <!-- face: round and full, broad cheeks, a soft rounded chin -->
-  <path d="M55 98 C54 62 146 62 145 98 C148 112 148 126 144 138 C138 162 122 178 100 180 C78 178 62 162 56 138 C52 126 52 112 55 98 Z" fill="#b77e5c"/>
-</g>
-<path d="M49 114 C51 118 52 122 51 127 M151 114 C149 118 148 122 149 127" fill="none" stroke="#8a4f30" stroke-width="1.6" stroke-linecap="round"/>
-<!-- soft shading on the cheeks and under the jaw -->
-<path d="M56 128 C61 154 79 174 100 178 C83 170 68 154 63 132 Z" fill="#9c6446" opacity="0.4"/>
-<path d="M144 128 C139 154 121 174 100 178 C117 170 132 154 137 132 Z" fill="#9c6446" opacity="0.4"/>
-<!-- warm, full cheeks lifted by the smile -->
-<ellipse cx="74" cy="137" rx="10" ry="6" fill="#cc9474" opacity="0.45"/>
-<ellipse cx="126" cy="137" rx="10" ry="6" fill="#cc9474" opacity="0.45"/>
-<!-- hair: thick, black and wavy, standing up off the forehead and swept
-     back and over to the viewer's right, full over the ears -->
-<g fill="#16151a" stroke="#0f0d0c" stroke-width="2.6" stroke-linejoin="round">
-  <!-- the mass: parted on the viewer's left, rising into a big wave and
-       sweeping over to the right, where it falls full over the ear -->
-  <path d="M53 116 C46 100 45 80 50 64 C56 44 72 28 92 23 C114 18 138 26 152 42 C162 54 166 70 164 86 C163 98 159 108 154 118 L147 116 C148 104 146 94 141 87 C132 80 120 78 110 80 C100 75 88 75 78 80 C68 85 61 94 58 104 C57 108 57 112 57 116 Z"/>
-  <!-- the big wave on top, cresting left of centre and rolling right -->
-  <path d="M60 60 C64 36 86 20 108 20 C96 26 88 34 86 44 C76 46 66 52 60 60 Z"/>
-  <path d="M86 44 C98 26 126 22 146 34 C132 32 118 36 110 46 C102 43 94 43 86 44 Z"/>
-  <path d="M112 46 C130 36 154 44 162 62 C152 54 140 52 132 56 C126 51 120 48 112 46 Z"/>
-  <!-- wavy ends on the right, curling down past the temple -->
-  <path d="M146 62 C160 66 168 80 166 96 C162 88 156 84 150 84 Z"/>
-  <path d="M152 86 C162 94 164 106 160 118 C157 110 153 104 148 102 Z"/>
-  <path d="M164 72 C170 76 172 84 170 90 C168 84 164 80 160 79 Z"/>
-  <!-- the front lock, lifted off the forehead and swept right -->
-  <path d="M62 92 C66 74 84 62 106 61 C126 60 142 68 152 82 C138 73 122 71 108 75 C92 78 76 84 62 92 Z"/>
-  <!-- shorter on the left, just over the ear -->
-  <path d="M56 72 C47 80 44 92 46 106 C50 98 54 93 59 91 Z"/>
-</g>
-<!-- sheen and wave lines in the hair -->
-<g fill="none" stroke-linecap="round">
-  <path d="M68 50 C80 38 98 32 116 33" stroke="#3b3a44" stroke-width="2.2"/>
-  <path d="M84 70 C98 64 116 63 134 69" stroke="#3b3a44" stroke-width="1.8"/>
-  <path d="M120 40 C136 40 150 48 157 60" stroke="#3b3a44" stroke-width="1.6"/>
-  <path d="M152 72 C157 78 159 86 158 94" stroke="#3b3a44" stroke-width="1.4"/>
-</g>
-<!-- a couple of loose strands at the hairline -->
-<g fill="none" stroke="#16151a" stroke-width="1.8" stroke-linecap="round">
-  <path d="M110 79 C106 82 104 86 103 90"/>
-  <path d="M72 86 C69 90 68 94 69 98"/>
-</g>
-<!-- eyebrows: thick and fairly straight, a little lifted -->
-<path d="M68 101 Q80 95 95 98 L94 102 Q81 99.5 69 105 Z" fill="#14100e"/>
-<path d="M132 101 Q120 95 105 98 L106 102 Q119 99.5 131 105 Z" fill="#14100e"/>
-<!-- eyes: warm and a little narrowed by the smile, dark brown -->
+<defs>
+  <!-- Soft, clay-like shading: light from the upper left. -->
+  <radialGradient id="tu-skin" cx="0.38" cy="0.32" r="0.75">
+    <stop offset="0" stop-color="#d39c7a"/>
+    <stop offset="0.55" stop-color="#b77e5c"/>
+    <stop offset="1" stop-color="#93583b"/>
+  </radialGradient>
+  <radialGradient id="tu-skin-s" cx="0.4" cy="0.3" r="0.8">
+    <stop offset="0" stop-color="#c99070"/>
+    <stop offset="1" stop-color="#94593c"/>
+  </radialGradient>
+  <radialGradient id="tu-hair" cx="0.35" cy="0.25" r="0.8">
+    <stop offset="0" stop-color="#4a3a33"/>
+    <stop offset="0.45" stop-color="#241a16"/>
+    <stop offset="1" stop-color="#120c0a"/>
+  </radialGradient>
+  <linearGradient id="tu-cloth" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset="0.6" stop-color="#eeeae4"/>
+    <stop offset="1" stop-color="#cfc8bf"/>
+  </linearGradient>
+  <linearGradient id="tu-legs" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fbfaf8"/>
+    <stop offset="1" stop-color="#d2cbc2"/>
+  </linearGradient>
+  <linearGradient id="tu-belt" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a3533"/>
+    <stop offset="1" stop-color="#111"/>
+  </linearGradient>
+  <radialGradient id="tu-eye" cx="0.4" cy="0.35" r="0.7">
+    <stop offset="0" stop-color="#3b2a22"/>
+    <stop offset="1" stop-color="#0d0806"/>
+  </radialGradient>
+</defs>
+
+<!-- ground shadow -->
+<ellipse cx="120" cy="266" rx="86" ry="10" fill="#000" opacity="0.16"/>
+
+<!-- crossed legs in white dobok trousers, bare feet tucked in front -->
+<path d="M30 240 C30 220 58 210 94 214 C122 218 136 232 132 247 C128 262 98 265 70 261 C44 258 30 254 30 240 Z" fill="url(#tu-legs)"/>
+<path d="M210 240 C210 220 182 210 146 214 C118 218 104 232 108 247 C112 262 142 265 170 261 C196 258 210 254 210 240 Z" fill="url(#tu-legs)"/>
+<path d="M60 250 C80 256 104 256 120 250 C136 256 160 256 180 250" fill="none" stroke="#bdb5ab" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+<ellipse cx="96" cy="254" rx="17" ry="9" fill="url(#tu-skin-s)"/>
+<ellipse cx="144" cy="254" rx="17" ry="9" fill="url(#tu-skin-s)"/>
+
+<!-- body: the dobok jacket -->
+<path d="M74 150 C76 138 164 138 166 150 L178 214 C181 234 59 234 62 214 Z" fill="url(#tu-cloth)"/>
+<!-- the jacket's wrap and the black-belt collar -->
+<path d="M120 188 L152 210" stroke="#c9c1b7" stroke-width="2" stroke-linecap="round"/>
+<path d="M97 146 L120 190 L143 146" fill="none" stroke="#1c1917" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+
+<!-- black belt, knot and tails -->
+<rect x="64" y="198" width="112" height="14" rx="7" fill="url(#tu-belt)"/>
+<path d="M115 210 L106 234 L114 235 L121 213 Z" fill="#161312"/>
+<path d="M125 210 L134 234 L126 235 L119 213 Z" fill="#161312"/>
+<rect x="110" y="193" width="20" height="22" rx="7" fill="url(#tu-belt)"/>
+<rect x="114" y="196" width="5" height="3" rx="1.5" fill="#fff" opacity="0.18"/>
+
+<!-- sleeves, arms resting with hands clasped in the lap -->
+<path d="M78 152 C58 166 56 204 84 222 L106 228 C110 216 100 208 92 202 C84 190 86 172 92 160 Z" fill="url(#tu-cloth)"/>
+<path d="M162 152 C182 166 184 204 156 222 L134 228 C130 216 140 208 148 202 C156 190 154 172 148 160 Z" fill="url(#tu-cloth)"/>
+<circle cx="112" cy="227" r="11.5" fill="url(#tu-skin)"/>
+<circle cx="128" cy="227" r="11.5" fill="url(#tu-skin)"/>
+<path d="M120 218 L120 236" stroke="#8a4f30" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>
+
+<!-- neck in shadow under the big head -->
+<path d="M104 128 L136 128 L134 152 C128 156 112 156 106 152 Z" fill="#8f5538"/>
+
+<!-- ears -->
+<ellipse cx="57" cy="96" rx="11" ry="15" fill="url(#tu-skin-s)"/>
+<ellipse cx="183" cy="96" rx="11" ry="15" fill="url(#tu-skin-s)"/>
+
+<!-- the big round head -->
+<path d="M58 86 C58 40 182 40 182 86 C184 106 180 126 168 140 C154 154 138 158 120 158 C102 158 86 154 72 140 C60 126 56 106 58 86 Z" fill="url(#tu-skin)"/>
+
+<!-- thick, black, wavy hair, lifted off the forehead and swept to the right -->
+<path d="M56 88 C48 44 82 16 122 17 C164 18 194 42 186 90 C180 72 170 62 156 58 C160 66 158 74 151 78 C141 63 121 57 102 61 C106 68 103 75 96 77 C89 66 75 67 67 77 C62 82 60 86 56 88 Z" fill="url(#tu-hair)"/>
+<path d="M104 22 C112 5 136 2 146 14 C135 12 126 16 120 24 Z" fill="url(#tu-hair)"/>
+<!-- sideburns down over the tops of the ears -->
+<path d="M58 84 C56 96 58 104 62 110 C64 100 66 92 70 84 Z" fill="#1a1210"/>
+<path d="M182 84 C184 96 182 104 178 110 C176 100 174 92 170 84 Z" fill="#1a1210"/>
+<!-- a thick fringe swept up and over to the right -->
+<path d="M70 74 C80 46 118 34 150 42 C170 47 184 60 186 80 C176 64 160 58 144 60 C150 66 150 72 146 78 C134 64 114 60 96 66 C98 70 96 76 92 78 C86 70 78 70 70 74 Z" fill="url(#tu-hair)"/>
+<path d="M96 46 C112 36 138 36 158 46" fill="none" stroke="#7a6658" stroke-width="3.5" stroke-linecap="round" opacity="0.5"/>
+<path d="M150 56 C162 58 172 64 178 72" fill="none" stroke="#7a6658" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
+<!-- a soft gloss on the forehead -->
+<ellipse cx="100" cy="84" rx="16" ry="6" fill="#fff" opacity="0.08"/>
+
+<!-- eyebrows -->
+<path d="M86 80 Q97 74 107 79" fill="none" stroke="#1d1613" stroke-width="4" stroke-linecap="round"/>
+<path d="M133 79 Q143 74 154 80" fill="none" stroke="#1d1613" stroke-width="4" stroke-linecap="round"/>
+
+<!-- open eyes: big and glossy -->
 <g class="eyes">
-  <path d="M74 116 Q84 109 94 116 Q84 119.5 74 116 Z" fill="#f4ece2" stroke="#1a1210" stroke-width="1.6"/>
-  <path d="M106 116 Q116 109 126 116 Q116 119.5 106 116 Z" fill="#f4ece2" stroke="#1a1210" stroke-width="1.6"/>
-  <circle cx="84" cy="115" r="3.6" fill="#3d2414"/>
-  <circle cx="116" cy="115" r="3.6" fill="#3d2414"/>
-  <circle cx="84" cy="115" r="1.8" fill="#120a06"/>
-  <circle cx="116" cy="115" r="1.8" fill="#120a06"/>
-  <circle cx="85.3" cy="113.8" r="1" fill="#fff"/>
-  <circle cx="117.3" cy="113.8" r="1" fill="#fff"/>
-  <path d="M73 115 Q84 107.5 95 115 M105 115 Q116 107.5 127 115" fill="none" stroke="#1a1210" stroke-width="2.6" stroke-linecap="round"/>
-  <!-- lower lids pushed up by the smile -->
-  <path d="M76 119.5 Q84 122 92 119.5 M108 119.5 Q116 122 124 119.5" fill="none" stroke="#8a4f30" stroke-width="1.3" stroke-linecap="round"/>
-  <path d="M76 110.5 Q84 106.5 92 110 M108 110 Q116 106.5 124 110.5" fill="none" stroke="#8a4f30" stroke-width="1.2" stroke-linecap="round"/>
+  <ellipse cx="97" cy="97" rx="7.5" ry="9.5" fill="url(#tu-eye)"/>
+  <ellipse cx="143" cy="97" rx="7.5" ry="9.5" fill="url(#tu-eye)"/>
+  <circle cx="99.8" cy="93" r="2.8" fill="#fff"/>
+  <circle cx="145.8" cy="93" r="2.8" fill="#fff"/>
+  <circle cx="95" cy="101" r="1.2" fill="#fff" opacity="0.7"/>
+  <circle cx="141" cy="101" r="1.2" fill="#fff" opacity="0.7"/>
 </g>
-<g class="tu-acc eyes-closed" fill="none" stroke="#1a1210" stroke-width="2.4" stroke-linecap="round">
-  <path d="M74 116 Q84 120 94 116"/><path d="M106 116 Q116 120 126 116"/>
-</g>
-<!-- nose: broad, with a rounded tip and wide nostrils -->
-<path d="M99 113 C98 121 96 126 94 129" fill="none" stroke="#8a4f30" stroke-width="2.2" stroke-linecap="round"/>
-<path d="M90 130 C86 132 87 138 92 138 C95 140 98 140 100 139 C102 140 105 140 108 138 C113 138 114 132 110 130" fill="none" stroke="#8a4f30" stroke-width="2.6" stroke-linecap="round"/>
-<path d="M93 136 C95 137 97 137 98 136 M102 136 C103 137 105 137 107 136" fill="none" stroke="#5e331f" stroke-width="1.6" stroke-linecap="round"/>
-<!-- smile lines -->
-<path d="M84 140 C80 145 80 151 83 155 M116 140 C120 145 120 151 117 155" fill="none" stroke="#8a4f30" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
-<!-- a warm, closed smile with full lips -->
-<g class="mouth-smile">
-  <path d="M86 148 Q100 151 114 148 Q112 158 100 159 Q88 158 86 148 Z" fill="#9c5a4c"/>
-  <path d="M86 148 Q93 145.5 100 147.5 Q107 145.5 114 148 Q100 151.5 86 148 Z" fill="#7d4238"/>
-  <path d="M86 148 Q100 152.5 114 148" fill="none" stroke="#4a221b" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M84.5 146.5 L86.5 148.5 M115.5 146.5 L113.5 148.5" stroke="#4a221b" stroke-width="1.4" stroke-linecap="round"/>
-</g>
-<g class="tu-acc mouth-sleep">
-  <ellipse cx="100" cy="152" rx="4" ry="3" fill="#4a1f1a" stroke="#1a1210" stroke-width="1.6"/>
-</g>
-<!-- sunglasses (sunny) -->
-<g class="tu-acc shades" stroke="#1a1210" stroke-width="2.5" stroke-linejoin="round">
-  <path d="M68 106 H96 L94 120 C92 126 72 126 70 120 Z" fill="#11161d"/>
-  <path d="M104 106 H132 L130 120 C128 126 108 126 106 120 Z" fill="#11161d"/>
-  <path d="M96 109 Q100 106 104 109" fill="none"/>
-  <path d="M68 107 L58 110 M132 107 L142 110" fill="none"/>
-  <path d="M73 110 L80 110 M109 110 L116 110" stroke="#5fb3ff" stroke-width="2" opacity="0.8"/>
-</g>
-<!-- a bead of sweat (hot days) -->
-<path class="tu-acc sweat" d="M136 112 C132 119 132 124 136 124 C140 124 140 119 136 112 Z" fill="#7cc4ff" stroke="#1a1210" stroke-width="1.5"/>
+<g class="tu-acc eyes-closed" fill="none" stroke="#1a1210" stroke-width="3.5" stroke-linecap="round">
+  <path d="M88 98 Q97 105 106 98"/>
+  <path d="M134 98 Q143 105 152 98"/>
 </g>
 
-<!-- The dobok, down to the hips: the jacket, the arms hanging at the sides,
-     and the black belt tied at the hip, across the body between the arms. -->
-<g stroke="#1a1210" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-  <!-- jacket: shoulders to hips, a little in at the waist -->
-  <path d="M124 252 C104 255 84 260 72 270 C62 280 60 300 64 330 C68 360 74 390 80 410 L80 460 L240 460 L240 410 C246 390 252 360 256 330 C260 300 258 280 248 270 C236 260 216 255 196 252 Z" fill="#f7f7f4"/>
-  <!-- skin in the V of the collar -->
-  <path d="M136 251 L160 318 L184 251 Z" fill="#9c6446"/>
-</g>
-<!-- shading down the far side -->
-<path d="M248 270 C258 280 260 300 256 330 C252 360 246 390 240 410 L240 460 L226 460 C230 420 236 360 240 320 C242 296 244 282 248 270 Z" fill="#1a1210" opacity="0.07"/>
-<!-- folds in the cloth -->
-<g fill="none" stroke="#c9c9c2" stroke-width="2.2" stroke-linecap="round">
-  <path d="M94 300 C106 312 120 316 132 316"/>
-  <path d="M226 300 C214 312 200 316 188 316"/>
-  <path d="M96 356 C108 362 122 364 136 363"/>
-  <path d="M98 390 C112 395 126 396 140 395 M222 390 C210 395 198 396 184 395"/>
-  <path d="M100 440 C108 446 118 450 128 451"/>
-</g>
-<g stroke="#1a1210" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-  <!-- black collar: the right lapel under, the left lapel crossing over -->
-  <path d="M196 252 L210 255 L170 340 L160 334 Z" fill="#141518"/>
-  <path d="M124 252 L110 255 L158 348 L170 340 L160 318 Z" fill="#141518"/>
-  <!-- the wrap's edge, running down to the belt -->
-  <path d="M166 344 L204 402" fill="none"/>
-</g>
-<!-- black belt at the hip: band across the body, square knot, tails -->
-<g stroke="#1a1210" stroke-width="3" stroke-linejoin="round">
-  <path d="M78 398 Q160 410 242 398 L242 418 Q160 430 78 418 Z" fill="#141518"/>
-  <path d="M150 422 L170 422 L156 460 L134 458 Z" fill="#141518"/>
-  <path d="M152 422 L172 422 L188 458 L166 460 Z" fill="#141518"/>
-  <path d="M147 399 Q160 397 173 399 L175 424 Q160 427 145 424 Z" fill="#1d1f23"/>
-  <path d="M146 408 L160 398 L175 416 L171 425 Z" fill="#26282d"/>
-</g>
-<path d="M82 404 Q120 411 144 412 M176 412 Q200 411 238 404 M82 413 Q120 420 144 421 M176 421 Q200 420 238 413" fill="none" stroke="#3a3d44" stroke-width="1" stroke-linecap="round"/>
-<!-- gold embroidery on the belt -->
-<path d="M92 409 Q112 413 132 414" fill="none" stroke="#d8b45e" stroke-width="3.5" stroke-linecap="round" opacity="0.9"/>
-<!-- arms, hanging at the sides in front of the belt's ends -->
-<g stroke="#1a1210" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M72 268 C54 272 42 286 38 306 C34 340 32 380 34 418 L66 420 C68 384 72 344 76 314 C78 296 78 280 72 268 Z" fill="#f7f7f4"/>
-  <path d="M248 268 C266 272 278 286 282 306 C286 340 288 380 286 418 L254 420 C252 384 248 344 244 314 C242 296 242 280 248 268 Z" fill="#f7f7f4"/>
-  <!-- hands -->
-  <path d="M37 419 C34 433 38 447 50 449 C61 449 67 439 65 421 Z" fill="#b77e5c"/>
-  <path d="M283 419 C286 433 282 447 270 449 C259 449 253 439 255 421 Z" fill="#b77e5c"/>
-</g>
-<g fill="none" stroke="#c9c9c2" stroke-width="2" stroke-linecap="round">
-  <path d="M44 330 C50 334 58 334 66 331 M276 330 C270 334 262 334 254 331"/>
-  <path d="M40 376 C47 380 56 380 66 377 M280 376 C273 380 264 380 254 377"/>
-</g>
-<path d="M37 410 L66 412 M283 410 L254 412" fill="none" stroke="#1a1210" stroke-width="2" stroke-linecap="round"/>
-<!-- flag patch on the chest -->
-<g transform="translate(224 302) rotate(-33.7)">
-  <circle r="11" fill="#fff" stroke="#1a1210" stroke-width="1.5"/>
-  <circle r="9" fill="#0047a0"/>
-  <path d="M-9 0A9 9 0 0 1 9 0A4.5 4.5 0 0 1 0 0A4.5 4.5 0 0 0 -9 0Z" fill="#cd2e3a"/>
-</g>
+<!-- blush and a small nose -->
+<ellipse cx="82" cy="115" rx="11" ry="6.5" fill="#e77b68" opacity="0.42"/>
+<ellipse cx="158" cy="115" rx="11" ry="6.5" fill="#e77b68" opacity="0.42"/>
+<path d="M116 108 Q120 113 124 108" fill="none" stroke="#86492d" stroke-width="2.2" stroke-linecap="round"/>
 
+<!-- a closed, happy smile -->
+<path class="mouth-smile" d="M108 121 Q120 133 132 121 Q120 126 108 121 Z" fill="#6e2e22" stroke="#6e2e22" stroke-width="2" stroke-linejoin="round"/>
+<ellipse class="tu-acc mouth-sleep" cx="120" cy="124" rx="4" ry="5" fill="#6e2e22"/>
+
+<!-- sunglasses, for sunny days -->
+<g class="tu-acc shades">
+  <rect x="80" y="86" width="34" height="21" rx="9" fill="#141414"/>
+  <rect x="126" y="86" width="34" height="21" rx="9" fill="#141414"/>
+  <path d="M114 93 L126 93" stroke="#141414" stroke-width="4"/>
+  <path d="M86 91 L96 91 M132 91 L142 91" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+</g>
+<!-- a bead of sweat, for hot days -->
+<path class="tu-acc sweat" d="M172 64 C167 73 165 80 169 85 C173 90 181 86 179 79 C178 74 175 69 172 64 Z" fill="#7cc4ee"/>
 </svg>

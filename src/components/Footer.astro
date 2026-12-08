@@ -1,6 +1,16 @@
 ---
+/**
+ * The footer: the page drips down into it in soft hills, and the toon hangs
+ * upside down from the edge to say goodbye. Left: the name, the newsletter,
+ * the email and the small print. Right: notes by topic, the pages, and
+ * elsewhere.
+ */
 import { SITE_TITLE, SOCIAL_LINKS } from '../consts';
 import Email from './Email.astro';
+import Subscribe from './Subscribe.astro';
+import avatarSvg from '../assets/avatar.svg?raw';
+import { getPosts, categoryUrl } from '../lib/posts';
+
 const year = new Date().getFullYear();
 
 // Small line icons for the "Elsewhere" links, keyed by label.
@@ -10,17 +20,76 @@ const ICONS: Record<string, string> = {
 	RSS: '<path d="M5 19.5v.01M5 13a6.5 6.5 0 0 1 6.5 6.5M5 6.5A13 13 0 0 1 18 19.5"/>',
 };
 const elsewhere = [...SOCIAL_LINKS, { label: 'RSS', href: '/rss.xml' }];
+
+// The eight topics with the most notes.
+const posts = await getPosts();
+const counts = new Map<string, number>();
+for (const p of posts) for (const c of p.data.categories) if (c !== 'Uncategorized') counts.set(c, (counts.get(c) ?? 0) + 1);
+const topics = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name]) => name);
+
+const pages = [
+	{ label: 'Notes', href: '/blog/' },
+	{ label: 'Work', href: '/work/' },
+	{ label: 'Toolbox', href: '/toolbox/' },
+	{ label: 'Bookshelf', href: '/bookshelf/' },
+	{ label: 'About', href: '/about-me/' },
+];
 ---
 
 <footer id="say-hello" aria-labelledby="say-hello-h">
-	{/* The one place for contact details, on every page. */}
-	<div class="container wide hello">
-		<div>
-			<p class="kicker bare" id="say-hello-h"><span class="n">●</span> Say hello</p>
-			<p class="mail"><Email copy class="big" /></p>
+	{/* The page's edge, dripping down into the footer in soft hills. */}
+	<svg class="edge" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true">
+		<path
+			d="M0 0H1440V64C1392 92 1330 112 1262 98C1216 146 1112 150 1050 112C982 138 884 132 836 92C760 122 664 116 616 78C544 104 452 98 404 66C330 92 222 88 168 60C112 42 52 48 0 70Z"
+		/>
+	</svg>
+	{/* The toon, hanging upside down from the edge. */}
+	<div class="container wide peek-wrap" aria-hidden="true">
+		<span class="peek" set:html={avatarSvg} />
+	</div>
+
+	<div class="container wide grid">
+		<div class="intro">
+			<p class="brand">{SITE_TITLE}<span>.</span></p>
+			<p class="tagline">Notes from the drawing board.</p>
+			<Subscribe layout="stack" class="sub" />
+			<h2 class="sr-only" id="say-hello-h">Say hello</h2>
+			<p class="mail"><Email copy /></p>
 		</div>
+
+		<nav class="cols" aria-label="Footer">
+			<div>
+				<h2 class="head">Notes by topic</h2>
+				<ul class="topics">
+					{
+						topics.map((t) => (
+							<li>
+								<a href={categoryUrl(t)}>{t}</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+			<div>
+				<h2 class="head">Pages</h2>
+				<ul>
+					{
+						pages.map((l) => (
+							<li>
+								<a href={l.href}>{l.label}</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</nav>
+
+		<div class="small">
+			<p>© {year} {SITE_TITLE} · Drawn in India · <span class="hint">Psst: type “kihap” or “vanakkam”</span></p>
+		</div>
+
 		<div class="else">
-			<p class="kicker bare">Elsewhere</p>
+			<h2 class="sr-only">Elsewhere</h2>
 			<ul class="elsewhere">
 				{
 					elsewhere.map((l) => (
@@ -48,58 +117,150 @@ const elsewhere = [...SOCIAL_LINKS, { label: 'RSS', href: '/rss.xml' }];
 			</ul>
 		</div>
 	</div>
-	<div class="belt" aria-hidden="true"></div>
-	<div class="container wide inner">
-		<p>© {year} {SITE_TITLE} · Drawn in India · <span class="hint">Psst: type “kihap”</span></p>
-		<p><a href="/bookshelf/">Bookshelf</a></p>
-	</div>
 </footer>
 
 <style>
 	footer {
-		padding: 3.5rem 0 2.5rem;
-		border-top: 1px solid var(--rule);
-		color: var(--faint);
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
+		--foot: color-mix(in srgb, var(--text) 7%, var(--bg));
+		position: relative;
+		overflow: hidden;
+		margin-top: 4rem;
+		padding: clamp(9rem, 14vw, 12rem) 0 2.5rem;
+		background:
+			radial-gradient(60rem 22rem at 15% 100%, color-mix(in srgb, var(--text) 4%, transparent), transparent),
+			linear-gradient(var(--foot), color-mix(in srgb, var(--text) 11%, var(--bg)));
+		color: var(--muted);
+		font-size: 0.95rem;
 	}
-	/* One row: say hello on the left, elsewhere on the right. */
-	.hello {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 1.5rem 3rem;
-		margin-bottom: 3rem;
-		text-transform: none;
-		letter-spacing: 0;
+	/* The page above, flowing down over the footer's top edge. */
+	.edge {
+		position: absolute;
+		z-index: 1;
+		top: -1px;
+		left: 0;
+		width: 100%;
+		height: clamp(5rem, 10vw, 9rem);
+		fill: var(--bg);
 	}
-	.hello .kicker {
-		margin-bottom: 0.6rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
+
+	/* Upside down: legs hidden behind the edge, the head hanging below it. */
+	.peek-wrap {
+		position: absolute;
+		inset: 0 0 auto;
+		height: 0;
+		margin-inline: auto;
+		left: 0;
+		right: 0;
 	}
-	.mail {
+	.peek {
+		position: absolute;
+		top: clamp(0.4rem, 1.1vw, 1.3rem);
+		left: 1.5rem;
+		display: block;
+		width: clamp(6rem, 9vw, 8rem);
+		rotate: 180deg;
+		transform-origin: 50% 50%;
+	}
+	.peek :global(svg) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.peek {
+			animation: dangle 5s ease-in-out infinite;
+		}
+	}
+	@keyframes dangle {
+		50% {
+			transform: rotate(-4deg) translateY(4px);
+		}
+	}
+
+	.grid {
+		position: relative;
+		z-index: 2;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+		gap: 3rem 4rem;
+		align-items: start;
+	}
+	.brand {
 		margin: 0;
-	}
-	.mail :global(.big a) {
-		font-family: var(--font-sans);
-		font-size: clamp(1.4rem, 4vw, 2.4rem);
-		font-weight: 650;
-		letter-spacing: -0.03em;
 		color: var(--text);
-		text-decoration: none;
-		border-bottom: 2px solid var(--accent);
+		font-family: var(--font-display);
+		font-size: clamp(1.6rem, 3vw, 2.1rem);
+		font-weight: 700;
+		letter-spacing: -0.04em;
 	}
-	.mail :global(.big a:hover) {
+	.brand span {
 		color: var(--accent);
 	}
-	.else .kicker {
-		justify-content: flex-end;
+	.tagline {
+		margin: 0.2rem 0 1.75rem;
+		color: var(--text);
+		font-weight: 500;
+	}
+	.intro :global(.sub) {
+		max-width: 26rem;
+	}
+	.mail {
+		margin: 1.5rem 0 0;
+	}
+	.mail :global(a) {
+		color: var(--text);
+		font-weight: 600;
+		text-decoration-color: var(--accent);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.25em;
+	}
+
+	.cols {
+		display: grid;
+		grid-template-columns: 1.5fr 1fr;
+		gap: 2rem;
+		padding-top: 0.4rem;
+	}
+	.head {
+		margin: 0 0 1rem;
+		color: var(--text);
+		font-size: 0.95rem;
+		font-weight: 650;
+		letter-spacing: -0.01em;
+	}
+	ul {
+		display: grid;
+		gap: 0.65rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.topics {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 1.5rem;
+	}
+	.cols a {
+		color: var(--muted);
+		text-decoration: none;
+		transition: color 0.2s;
+	}
+	.cols a:hover {
+		color: var(--accent);
+	}
+
+	.small {
+		align-self: end;
+		color: var(--faint);
+		font-size: 0.88rem;
+	}
+	.small p {
+		margin: 0;
+	}
+	.else {
+		align-self: end;
 	}
 	.elsewhere {
+		display: flex;
 		gap: 0.6rem;
 	}
 	.elsewhere a {
@@ -108,89 +269,34 @@ const elsewhere = [...SOCIAL_LINKS, { label: 'RSS', href: '/rss.xml' }];
 		width: 2.6rem;
 		height: 2.6rem;
 		border: 1px solid var(--rule);
-		border-radius: 9px;
+		border-radius: 10px;
 		color: var(--text);
-		box-shadow: 0 3px 0 var(--rule);
 		transition:
-			transform 0.2s var(--ease-press),
+			translate 0.2s var(--ease-out),
 			color 0.2s,
 			border-color 0.2s;
 	}
 	.elsewhere a:hover {
 		color: var(--accent);
 		border-color: var(--accent);
-		transform: translateY(-2px);
+		translate: 0 -2px;
 	}
 	.elsewhere svg {
 		width: 1.25rem;
 		height: 1.25rem;
 	}
-	@media (max-width: 640px) {
-		.else .kicker {
-			justify-content: flex-start;
+
+	@media (max-width: 560px) {
+		.cols {
+			grid-template-columns: 1fr;
 		}
 	}
-	/* A black belt runs between the hello and the small print. */
-	.belt {
-		position: relative;
-		overflow: hidden;
-		height: 0.9rem;
-		background:
-			repeating-linear-gradient(90deg, transparent 0 6px, rgb(255 255 255 / 0.05) 6px 7px),
-			var(--belt);
-		border-block: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
-		margin-bottom: 1.75rem;
-	}
-	/* Now and then, a gold sheen slides along the belt. */
-	@media (prefers-reduced-motion: no-preference) {
-		.belt::after {
-			content: '';
-			position: absolute;
-			inset: 0;
-			width: 18%;
-			background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 45%, transparent), transparent);
-			transform: translateX(-120%);
-			animation: sheen 7s ease-in-out infinite;
+	@media (max-width: 820px) {
+		.grid {
+			grid-template-columns: 1fr;
 		}
-	}
-	@keyframes sheen {
-		0%,
-		60% {
-			transform: translateX(-120%);
+		.small {
+			order: 2;
 		}
-		100% {
-			transform: translateX(650%);
-		}
-	}
-	.hint {
-		color: var(--faint);
-		opacity: 0.8;
-	}
-	.inner {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 0.5rem 1.5rem;
-	}
-	p {
-		margin: 0;
-	}
-	.kihap {
-		color: var(--accent);
-		font-weight: 700;
-	}
-	ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 1.25rem;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-	a {
-		color: var(--muted);
-	}
-	a:hover {
-		color: var(--text);
 	}
 </style>

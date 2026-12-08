@@ -17,7 +17,7 @@ const lessons = [
 
 <section class="break" aria-labelledby="break-heading" data-break data-lessons={JSON.stringify(lessons)} data-reveal>
 	<div class="copy">
-		<p class="kicker">While you're here</p>
+		
 		<h2 id="break-heading">Break a board.</h2>
 		<p class="muted">Each one holds a lesson from the mat.</p>
 		<button type="button" class="strike" data-strike>
@@ -169,14 +169,14 @@ const lessons = [
 		font: inherit;
 		font-weight: 700;
 		cursor: pointer;
-		box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 55%, black);
+		box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent) 75%, black);
 		transition:
 			transform 0.1s,
 			box-shadow 0.1s;
 	}
 	.strike:active {
 		transform: translateY(4px);
-		box-shadow: 0 0 0 transparent;
+		box-shadow: 0 1px 3px -1px rgb(0 0 0 / 0.4);
 	}
 	.strike .ko {
 		font-size: 0.85rem;
@@ -320,10 +320,9 @@ const lessons = [
 		margin: 0;
 		padding: 1.25rem 1.4rem;
 		min-height: 7.5rem;
-		border: 0;
-		border-left: 4px solid var(--blue);
-		background: var(--bg);
-		border-radius: 0 6px 6px 0;
+		border: 1px solid color-mix(in srgb, var(--blue) 35%, var(--border));
+		background: color-mix(in srgb, var(--blue) 6%, var(--bg));
+		border-radius: 6px;
 		color: var(--text);
 	}
 	.lesson p {

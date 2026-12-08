@@ -1,6 +1,6 @@
 ---
 /**
- * A note, laid out like a drawing sheet: rulers along the edges, a breaking
+ * A note, laid out on a dressed stone slab: a moulded cornice and plinth, a breaking
  * board with the reading time and date printed on it (click it to break it), the note on the left, and a sticky sidebar that
  * ticks off sections as you read them.
  */
@@ -9,6 +9,8 @@ import type { MarkdownHeading } from 'astro';
 import Base from './Base.astro';
 import ArchivedComments from '../components/ArchivedComments.astro';
 import Comments from '../components/Comments.astro';
+import ShareNote from '../components/ShareNote.astro';
+import Gopuram from '../components/Gopuram.astro';
 import Subscribe from '../components/Subscribe.astro';
 import { type Post, categoryUrl, postUrl, readingTime } from '../lib/posts';
 
@@ -21,6 +23,8 @@ interface Props {
 	number?: number;
 }
 const { post, headings = [], newer, older, number } = Astro.props;
+// Where the contents point once you've read to the end.
+const next = newer ?? older;
 const { title, description, pubDate, updatedDate, heroImage, categories, wordpressId } = post.data;
 const minutes = readingTime(post.body);
 // Imported WordPress excerpts are cut-off first lines; only real summaries show.
@@ -62,21 +66,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	wide
 >
 	<article class="sheet" data-sheet>
-		<span class="marks" aria-hidden="true"></span>
 		<div class="ruler" aria-hidden="true"></div>
 
 		<header class="head">
-			<p class="crumbs">
-				<a href="/blog/">Notes</a>
-				{
-					crumbs.map((c) => (
-						<Fragment>
-							<span aria-hidden="true">·</span>
-							<a href={categoryUrl(c)}>{c}</a>
-						</Fragment>
-					))
-				}
-			</p>
+			<Gopuram variant="crest" class="page-crest" />
 			<h1 id="top">
 				{title}
 				<button type="button" class="copy-link" data-copy-link aria-label="Copy link to this note">
@@ -91,7 +84,23 @@ const pad = (n: number) => String(n).padStart(2, '0');
 			<p class="sr-only">
 				{minutes} minute read, published {boardDate}{updated && `, updated ${updated}`}.
 			</p>
+			<p class="filed">
+				{crumbs.length > 0 && (
+					<Fragment>
+						Filed under{' '}
+						{crumbs.map((c, k) => (
+							<Fragment>
+								<a href={categoryUrl(c)}>{c}</a>
+								{k < crumbs.length - 1 ? ', ' : ''}
+							</Fragment>
+						))}
+						{' · '}
+					</Fragment>
+				)}
+				<a href="/blog/">{crumbs.length > 0 ? 'all notes' : 'All notes'}</a>
+			</p>
 			{updated && <p class="updated">Revised {updated}</p>}
+			<span class="plinth" aria-hidden="true"></span>
 
 			{/* A breaking board with the note's details printed on it. Click it to
 			    break it (one of five ways, at random); it mends itself after a moment. */}
@@ -120,15 +129,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
 				<div class="prose">
 					<slot />
 				</div>
-				<p class="signoff">
+				{/* The knot sits loose until you reach it, then pulls tight: the note
+				    is done, like the last move of a form. */}
+				<p class="signoff" data-signoff>
 					<span>— Uma</span>
 					<svg class="knot" viewBox="0 0 64 28" aria-hidden="true">
-						<rect x="2" y="7" width="60" height="9" rx="1.5"></rect>
-						<rect x="26" y="5" width="12" height="13" rx="2"></rect>
-						<path d="M29 17 L23 27 L28 27 L32 19 Z"></path>
-						<path d="M35 17 L41 27 L36 27 L32 19 Z"></path>
+						<rect class="band" x="2" y="7" width="60" height="9" rx="1.5"></rect>
+						<path class="tail l" d="M29 17 L23 27 L28 27 L32 19 Z"></path>
+						<path class="tail r" d="M35 17 L41 27 L36 27 L32 19 Z"></path>
+						<rect class="core" x="26" y="5" width="12" height="13" rx="2"></rect>
 					</svg>
 				</p>
+				<ShareNote url={url} title={title} />
 				<div class="end-signup">
 					<Subscribe layout="line" />
 				</div>
@@ -153,6 +165,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
 								))
 							}
 						</ol>
+						<div class="toc-end" data-toc-end>
+							<p class="done-line">
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6"></path></svg>
+								Read to the end
+							</p>
+							{
+								next && (
+									<a href={postUrl(next)}>
+										<span class="dir">Next up</span>
+										<span class="t">{next.data.title}</span>
+									</a>
+								)
+							}
+						</div>
 					</nav>
 
 					<div class="react-block">
@@ -269,9 +295,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		});
 
 		// Contents: sections you've passed are crossed off, the current one is marked.
+		// Reach the sign-off and every section is ticked, the knot pulls tight and
+		// the contents offer the next note. Once done, it stays done.
 		const items = [...sheet.querySelectorAll<HTMLLIElement>('[data-toc] li')];
 		const targets = items.map((li) => document.getElementById(li.dataset.for!));
+		const toc = sheet.querySelector<HTMLElement>('.toc');
+		const signoff = sheet.querySelector<HTMLElement>('[data-signoff]');
 		let frame = 0;
+		let finished = false;
 		const update = () => {
 			frame = 0;
 			const line = innerHeight * 0.3;
@@ -279,6 +310,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
 			targets.forEach((t, i) => {
 				if (t && t.getBoundingClientRect().top < line) current = i;
 			});
+			const atEnd = !!signoff && signoff.getBoundingClientRect().bottom < innerHeight * 0.9;
+			if (atEnd && !finished) {
+				finished = true;
+				toc?.classList.add('done');
+				signoff?.classList.add('tied');
+				// A long contents list scrolls inside the sidebar; bring the end into view.
+				if (toc && toc.scrollHeight > toc.clientHeight) {
+					const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+					toc.scrollTo({ top: toc.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+				}
+			}
+			if (atEnd) current = items.length;
 			items.forEach((li, i) => {
 				li.classList.toggle('read', i < current);
 				li.classList.toggle('current', i === current);
@@ -298,62 +341,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
 </script>
 
 <style>
-	/* The sheet: a drawing on the board, with crop marks and rulers. */
+	/* The sheet: a dressed stone slab, with a moulded cornice along the top
+	   and a stepped plinth along the bottom. */
 	.sheet {
 		position: relative;
 		margin: 0 0 3rem;
-		border: 1px solid var(--rule);
-		border-radius: 3px;
-		background: var(--bg);
-		box-shadow: 0 30px 60px -40px rgb(0 0 0 / 0.5);
+		border: 1px solid var(--border);
+		border-radius: 20px;
+		background: var(--surface);
+		box-shadow: 0 30px 60px -44px rgb(0 0 0 / 0.4);
 	}
-	.sheet::before,
-	.sheet::after,
-	.marks::before,
-	.marks::after {
-		content: '';
-		position: absolute;
-		z-index: 1;
-		width: 16px;
-		height: 16px;
-		border: 0 solid var(--blue);
-		pointer-events: none;
-	}
-	.sheet::before {
-		top: -7px;
-		left: -7px;
-		border-width: 2px 0 0 2px;
-	}
-	.sheet::after {
-		right: -7px;
-		bottom: -7px;
-		border-width: 0 2px 2px 0;
-	}
-	.marks::before {
-		top: -7px;
-		right: -7px;
-		border-width: 2px 2px 0 0;
-	}
-	.marks::after {
-		bottom: -7px;
-		left: -7px;
-		border-width: 0 0 2px 2px;
-	}
-	/* Ruler ticks along the top and bottom edges. */
+	/* The sheet's edges: plain hairlines. */
 	.ruler {
-		height: 14px;
-		border-bottom: 1px solid var(--rule);
-		background:
-			repeating-linear-gradient(90deg, var(--blue) 0 1px, transparent 1px 10px) left bottom / 100% 5px no-repeat,
-			repeating-linear-gradient(90deg, var(--blue) 0 1px, transparent 1px 50px) left bottom / 100% 10px no-repeat;
-		opacity: 0.45;
-	}
-	.ruler.bottom {
-		border-top: 1px solid var(--rule);
-		border-bottom: 0;
-		background-position:
-			left top,
-			left top;
+		height: 0;
 	}
 
 	.head {
@@ -365,6 +365,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		min-height: calc(var(--board-w) * 0.4 + 4rem);
 		padding: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem) 1.5rem;
 		padding-right: calc(var(--board-w) + clamp(2rem, 6vw, 4.5rem));
+	}
+	.filed {
+		margin: 1rem 0 0;
+		color: var(--muted);
+		font-size: 0.95rem;
+	}
+	.filed a {
+		color: var(--blue);
+		text-decoration: none;
+	}
+	.filed a:hover {
+		text-decoration: underline;
 	}
 	.crumbs {
 		display: flex;
@@ -388,7 +400,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		margin: 0 0 1rem;
 		font-size: clamp(2rem, 5vw, 3.1rem);
 		line-height: 1.08;
-		letter-spacing: -0.04em;
+		letter-spacing: -0.012em;
 	}
 	.copy-link {
 		position: relative;
@@ -471,14 +483,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		align-items: center;
 		justify-content: center;
 		gap: 0.2rem;
-		/* A scrap of the same grid paper, so it reads as part of the drawing. */
-		border: 1px solid var(--rule);
+		/* A pine breaking board, grain running along it. */
+		--ink: #24180c;
+		border: 1px solid #8a6232;
 		border-radius: 3px;
 		background:
-			linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 10px 10px,
-			linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 10px 10px,
-			var(--surface);
-		color: var(--text);
+			repeating-linear-gradient(176deg, transparent 0 7px, rgb(120 78 30 / 0.16) 7px 8px, transparent 8px 15px, rgb(120 78 30 / 0.09) 15px 17px),
+			linear-gradient(180deg, #e6c48f, #d4a86b);
+		color: var(--ink);
 		box-shadow:
 			inset 0 3px 0 var(--accent),
 			0 14px 24px -16px rgb(0 0 0 / 0.45);
@@ -496,7 +508,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	/* One line: the big number, then "min read". */
 	.mins {
 		display: flex;
-		color: var(--muted);
+		color: color-mix(in srgb, var(--ink) 75%, transparent);
 		align-items: baseline;
 		gap: 0.4rem;
 		font-family: var(--font-mono);
@@ -506,18 +518,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		text-transform: uppercase;
 	}
 	.mins b {
-		color: var(--text);
-		font-family: var(--font-sans);
-		font-size: 1.9rem;
+		color: var(--ink);
+		font-family: var(--font-display);
+		font-size: 2.1rem;
+		font-weight: 700;
+		font-stretch: 85%;
 		line-height: 1;
-		letter-spacing: -0.04em;
 	}
 	.meta {
 		font-family: var(--font-mono);
 		font-size: 0.62rem;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--muted);
+		color: color-mix(in srgb, var(--ink) 75%, transparent);
 	}
 	/* Broken, five ways, each clearly its own.
 	   Split: a crack down the grain; the halves tip outward and drop. */
@@ -753,7 +766,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		background: var(--bg);
 		color: var(--muted);
 		cursor: pointer;
-		box-shadow: 0 2px 0 var(--rule);
+		box-shadow: 0 3px 8px -4px rgb(0 0 0 / 0.3);
 		transition:
 			transform 0.2s var(--ease-press),
 			color 0.2s,
@@ -833,9 +846,114 @@ const pad = (n: number) => String(n).padStart(2, '0');
 	.knot {
 		width: 3rem;
 		height: auto;
+		overflow: visible;
 		fill: var(--belt);
 		stroke: color-mix(in srgb, var(--gold) 60%, transparent);
 		stroke-width: 1;
+	}
+	.knot > * {
+		transform-box: fill-box;
+	}
+	/* Loose until the reader gets here (only with script and motion on; the
+	   knot is drawn tied otherwise). */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.js) .signoff:not(.tied) .tail.l {
+			transform: rotate(32deg) translate(-1px, -2px);
+		}
+		:global(.js) .signoff:not(.tied) .tail.r {
+			transform: rotate(-32deg) translate(1px, -2px);
+		}
+		:global(.js) .signoff:not(.tied) .band {
+			transform: scaleX(1.06);
+		}
+		:global(.js) .signoff:not(.tied) .core {
+			transform: scale(0.8) rotate(-8deg);
+		}
+		.tail {
+			transform-origin: 50% 0;
+			transition: transform 0.55s var(--ease-press) 0.12s;
+		}
+		.band {
+			transform-origin: center;
+			transition: transform 0.4s var(--ease-press);
+		}
+		.core {
+			transform-origin: center;
+			transition: transform 0.5s var(--ease-press) 0.05s;
+		}
+	}
+
+	/* Read to the end: a quiet tick and the next note, in the contents. */
+	.toc-end {
+		visibility: hidden;
+		opacity: 0;
+		transform: translateY(-0.4rem);
+		margin-top: 1rem;
+		transition:
+			opacity 0.5s var(--ease-out) 0.35s,
+			transform 0.5s var(--ease-out) 0.35s,
+			visibility 0s 0.35s;
+	}
+	.toc.done .toc-end {
+		visibility: visible;
+		opacity: 1;
+		transform: none;
+	}
+	.done-line {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin: 0 0 0.6rem;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+	.done-line svg {
+		width: 0.95rem;
+		height: 0.95rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.4;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-dasharray: 24;
+		stroke-dashoffset: 24;
+		transition: stroke-dashoffset 0.45s var(--ease-out) 0.6s;
+	}
+	.toc.done .done-line svg {
+		stroke-dashoffset: 0;
+	}
+	.toc .toc-end a {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.2rem;
+		padding: 0.6rem 0.75rem;
+		border: 1px solid var(--rule);
+		border-radius: 8px;
+		box-shadow: 0 3px 8px -4px rgb(0 0 0 / 0.3);
+		text-decoration: none;
+		transition:
+			transform 0.2s var(--ease-press),
+			border-color 0.2s;
+	}
+	.toc .toc-end a:hover {
+		transform: translateY(-2px);
+		border-color: var(--accent);
+	}
+	.toc .toc-end .dir {
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--blue);
+	}
+	.toc .toc-end .t {
+		color: var(--text);
+		font-size: 0.85rem;
+		font-weight: 600;
+		line-height: 1.3;
 	}
 
 	/* Older and newer notes, side by side. */
@@ -888,6 +1006,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		.side,
 		.side-in {
 			display: contents;
+		}
+		/* The pager right after the note does this job on small screens. */
+		.toc-end {
+			display: none;
 		}
 		.toc {
 			order: -1;

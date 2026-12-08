@@ -1,0 +1,347 @@
+---
+/**
+ * A gopuram, the gateway tower of a South Indian temple, drawn in code:
+ * a moulded plinth, a stone gateway, then storeys that narrow as they rise,
+ * each with pilasters, niches and a parapet of little pavilions, under a
+ * barrel-vault crown and a row of finials (kalasams).
+ *
+ * Abstract on purpose: real towers are covered in figures of deities and
+ * stories; this one keeps only the architecture.
+ *
+ * - variant "tower": the full line drawing (home page). Each storey is its own
+ *   group, numbered from the ground with --i, so CSS can build it up in order
+ *   and sway it in depth. Lamps on every cornice light up at night.
+ * - variant "crest": a small solid silhouette for page heads.
+ */
+interface Props {
+	variant?: 'tower' | 'crest';
+	storeys?: number;
+	class?: string;
+}
+const { variant = 'tower', storeys = 6, class: cls } = Astro.props;
+
+const W = 600;
+const cx = W / 2;
+const r = (n: number) => Math.round(n * 10) / 10;
+
+// Ground to sky.
+const PLINTH = { y: 812, h: 48, w: 580 };
+const GATE = { y: 600, h: 212, w: 500 };
+const LINTEL = { y: 520, h: 80, w: 512 };
+const DOOR = { w: 150, top: 636 };
+
+// Storeys: each a little shorter and narrower than the one below.
+const tiers = Array.from({ length: storeys }, (_, i) => {
+	const h = 72 - i * 3.5;
+	// A concave profile: the sides draw in faster the higher they go.
+	const t = i / Math.max(storeys - 1, 1);
+	const w = 480 - 230 * Math.pow(t, 1.45);
+	return { i, h, w };
+});
+let yb = LINTEL.y;
+const tierBoxes = tiers.map((t) => {
+	const box = { ...t, yb, yt: yb - t.h, x0: cx - t.w / 2 };
+	yb -= t.h;
+	return box;
+});
+const crownBase = yb; // top of the last storey
+const CROWN = { w: 250, neck: 20, vault: 66 };
+
+/** A niche: a slot with a horseshoe-arched top. */
+const niche = (x: number, top: number, bottom: number, w = 14) =>
+	`M${r(x - w / 2)} ${r(bottom)}V${r(top + w / 2)}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${r(bottom)}`;
+
+/** A kuta: a small square pavilion with a domed roof. */
+const kuta = (x: number, base: number, w = 24, h = 10) =>
+	`M${r(x - w / 2)} ${r(base)}v${-h}h${w}v${h}zM${r(x - w / 2 + 2)} ${r(base - h)}a${w / 2 - 2} ${w / 2 - 4} 0 0 1 ${w - 4} 0`;
+
+/** A shala: a long pavilion with a barrel roof. */
+const shala = (x: number, base: number, w: number, h = 10) =>
+	`M${r(x - w / 2)} ${r(base)}v${-h}h${r(w)}v${h}zM${r(x - w / 2 + 2)} ${r(base - h)}c0 -9 ${r(w - 4)} -9 ${r(w - 4)} 0`;
+
+/** A panjara: a small horseshoe arch, the window motif. */
+const panjara = (x: number, base: number, w = 11) => `M${r(x - w / 2)} ${r(base)}v-4a${w / 2} ${w / 2} 0 0 1 ${w} 0v4`;
+
+/** A kalasam: a stacked pot finial with a spike. */
+const kalasam = (x: number, base: number) =>
+	`M${r(x - 5)} ${base}h10v-4h-10zM${r(x - 7)} ${base - 10}a7 7 0 1 0 14 0a7 7 0 1 0 -14 0zM${r(x - 2)} ${base - 17}h4v-3h-4zM${r(x - 3.5)} ${base - 23}a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0zM${x} ${base - 27}v-9`;
+
+const storeyParts = tierBoxes.map((t) => {
+	const wallTop = t.yt + 16;
+	const bays = Math.max(5, Math.round(t.w / 44) | 1);
+	const bayW = (t.w - 12) / bays;
+	const pilasters = Array.from({ length: bays + 1 }, (_, k) => r(t.x0 + 6 + k * bayW));
+	const niches = Array.from({ length: bays }, (_, k) => k)
+		.filter((k) => k % 2 === 1 || k === Math.floor(bays / 2))
+		.map((k) => niche(t.x0 + 6 + (k + 0.5) * bayW, wallTop + 8, t.yb - 6, Math.min(16, bayW * 0.45)));
+	const bay = { x: r(cx - t.w * 0.17), w: r(t.w * 0.34) };
+	// The parapet: kutas at the corners, a shala in the middle, arches between.
+	const pBase = t.yt + 10;
+	const parapet = [kuta(t.x0 + 14, pBase), kuta(t.x0 + t.w - 14, pBase), shala(cx, pBase, t.w * 0.26)];
+	const span = t.w / 2 - 14 - t.w * 0.13 - 14;
+	const count = Math.max(1, Math.floor(span / 20));
+	for (let k = 1; k <= count; k++) {
+		const off = 14 + 12 + ((span - 4) * k) / (count + 1);
+		parapet.push(panjara(t.x0 + off, pBase), panjara(t.x0 + t.w - off, pBase));
+	}
+	const lamps = Array.from({ length: bays }, (_, k) => r(t.x0 + 6 + (k + 0.5) * bayW));
+	return { ...t, wallTop, pilasters, niches, bay, parapet: parapet.join(''), lamps };
+});
+
+// Crown: neck, barrel vault, a big arched window, and the finials.
+const cw = CROWN.w;
+const neckTop = crownBase - CROWN.neck;
+const vaultTop = neckTop - CROWN.vault;
+const vault = `M${cx - cw / 2} ${neckTop}V${vaultTop + 34}C${cx - cw / 2} ${vaultTop + 6} ${cx - cw / 2 + 28} ${vaultTop} ${cx - 62} ${vaultTop}H${cx + 62}C${cx + cw / 2 - 28} ${vaultTop} ${cx + cw / 2} ${vaultTop + 6} ${cx + cw / 2} ${vaultTop + 34}V${neckTop}Z`;
+const nasi = `M${cx - 24} ${neckTop}V${vaultTop + 40}a24 24 0 0 1 48 0V${neckTop}M${cx - 13} ${neckTop}V${vaultTop + 42}a13 13 0 0 1 26 0V${neckTop}`;
+const finialCount = 7;
+const finials = Array.from({ length: finialCount }, (_, k) => kalasam(r(cx - 96 + (k * 192) / (finialCount - 1)), vaultTop));
+const H = 860;
+const top = vaultTop - 40;
+
+// The gateway: pilasters either side of a tall, stepped door frame.
+const gx0 = cx - GATE.w / 2;
+const gatePilasters = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => r(gx0 + 10 + k * ((GATE.w - 20) / 8)));
+const doorX = cx - DOOR.w / 2;
+---
+
+{
+	variant === 'tower' ? (
+		<svg class:list={['gopuram', cls]} viewBox={`0 ${top} ${W} ${H - top}`} aria-hidden="true" data-gopuram>
+			{/* Plinth: moulded bands, laid first. */}
+			<g class="storey plinth" style="--i:0">
+				<rect class="mass" x={cx - PLINTH.w / 2} y={PLINTH.y} width={PLINTH.w} height={PLINTH.h} />
+				<path class="line" pathLength="1" d={`M${cx - PLINTH.w / 2} ${PLINTH.y + 12}H${cx + PLINTH.w / 2}M${cx - PLINTH.w / 2 + 12} ${PLINTH.y + 24}H${cx + PLINTH.w / 2 - 12}M${cx - PLINTH.w / 2} ${PLINTH.y + 36}H${cx + PLINTH.w / 2}`} />
+			</g>
+			{/* Gateway: stone walls and the door. */}
+			<g class="storey gate" style="--i:1">
+				<rect class="mass" x={gx0} y={GATE.y} width={GATE.w} height={GATE.h} />
+				<path class="line" pathLength="1" d={gatePilasters.map((x) => `M${x} ${GATE.y + 14}V${GATE.y + GATE.h}`).join('')} />
+				<rect class="ledge" x={gx0 - 10} y={GATE.y} width={GATE.w + 20} height="12" />
+				<path class="frame" d={`M${doorX - 18} ${GATE.y + GATE.h}V${DOOR.top - 12}H${doorX + DOOR.w + 18}V${GATE.y + GATE.h}M${doorX - 9} ${GATE.y + GATE.h}V${DOOR.top - 6}H${doorX + DOOR.w + 9}V${GATE.y + GATE.h}`} />
+				<rect class="door" x={doorX} y={DOOR.top} width={DOOR.w} height={GATE.y + GATE.h - DOOR.top} />
+			</g>
+			{/* The lintel band, where the name is set (in HTML, over this). */}
+			<g class="storey lintel" style="--i:2">
+				<rect class="band" x={cx - LINTEL.w / 2} y={LINTEL.y} width={LINTEL.w} height={LINTEL.h} />
+			</g>
+			{/* Storeys, drawn top first so each parapet stands in front of the storey above it. */}
+			{[...storeyParts].reverse().map((t) => (
+				<g class="storey tier" style={`--i:${t.i + 3}`}>
+					<rect class="mass" x={t.x0 + 6} y={t.wallTop} width={t.w - 12} height={t.yb - t.wallTop} />
+					<rect class="bay" x={t.bay.x} y={t.wallTop - 3} width={t.bay.w} height={t.yb - t.wallTop + 3} />
+					<path class="line" pathLength="1" d={t.pilasters.map((x) => `M${x} ${t.wallTop + 4}V${t.yb}`).join('')} />
+					<path class="niche" d={t.niches.join('')} />
+					<rect class="ledge" x={t.x0} y={t.yt + 9} width={t.w} height="8" />
+					<path class="parapet" d={t.parapet} />
+					{t.lamps.map((x) => (
+						<circle class="lamp" cx={x} cy={t.yt + 21} r="2.6" />
+					))}
+				</g>
+			))}
+			<g class="storey crown" style={`--i:${storeys + 3}`}>
+				<rect class="mass" x={cx - cw / 2 + 12} y={neckTop} width={cw - 24} height={CROWN.neck} />
+				<path class="mass vault" d={vault} />
+				<path class="line" pathLength="1" d={nasi} />
+			</g>
+			<g class="storey finials" style={`--i:${storeys + 4}`}>
+				<path class="kalasam" d={finials.join('')} />
+			</g>
+		</svg>
+	) : (
+		<svg class:list={['crest', cls]} viewBox={`0 ${top} ${W} ${H - top}`} aria-hidden="true">
+			<g class="c" style="--i:0">
+				<rect x={cx - PLINTH.w / 2} y={PLINTH.y} width={PLINTH.w} height={PLINTH.h} />
+			</g>
+			<g class="c" style="--i:1">
+				<path
+					fill-rule="evenodd"
+					d={`M${gx0} ${GATE.y}h${GATE.w}v${GATE.h}H${gx0}zM${doorX} ${DOOR.top}h${DOOR.w}v${GATE.y + GATE.h - DOOR.top}h${-DOOR.w}z`}
+				/>
+			</g>
+			<g class="c" style="--i:2">
+				<rect x={cx - LINTEL.w / 2} y={LINTEL.y + 8} width={LINTEL.w} height={LINTEL.h - 8} />
+			</g>
+			{tierBoxes.map((t) => (
+				<g class="c" style={`--i:${t.i + 3}`}>
+					<rect x={t.x0} y={t.yt + 8} width={t.w} height={t.h - 8} />
+				</g>
+			))}
+			<g class="c" style={`--i:${storeys + 3}`}>
+				<path d={vault} />
+				<path d={finials.join('')} />
+			</g>
+		</svg>
+	)
+}
+
+<style>
+	/* ── The full tower ─────────────────────────────────── */
+	.gopuram {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+		--ink: var(--stone);
+		--wash: var(--stone-wash);
+	}
+	.storey {
+		transform-box: view-box;
+		transform-origin: 50% 100%;
+		/* Depth sway, set from the pointer; higher storeys drift further. */
+		translate: calc(var(--sx, 0) * var(--i) * 0.9px) calc(var(--sy, 0) * var(--i) * 0.35px);
+		transition: translate 0.9s var(--ease-out);
+	}
+	.mass {
+		fill: color-mix(in srgb, var(--gold) 20%, var(--bg));
+		stroke: var(--ink);
+		stroke-width: 1.8;
+	}
+	.plinth .mass,
+	.gate .mass {
+		fill: color-mix(in srgb, var(--ink) 9%, var(--bg));
+	}
+	.vault {
+		fill: color-mix(in srgb, var(--gold) 24%, var(--bg));
+	}
+	/* The central bay projects up the whole axis, a shade deeper. */
+	.bay {
+		fill: color-mix(in srgb, var(--ink) 16%, var(--bg));
+		stroke: var(--ink);
+		stroke-width: 1.4;
+	}
+	.niche {
+		fill: color-mix(in srgb, var(--ink) 45%, var(--bg));
+		stroke: var(--ink);
+		stroke-width: 0.9;
+	}
+	.line {
+		fill: none;
+		stroke: var(--ink);
+		stroke-width: 0.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	/* Cornices are the heaviest lines on the tower. */
+	.ledge {
+		fill: color-mix(in srgb, var(--ink) 22%, var(--bg));
+		stroke: var(--ink);
+		stroke-width: 2.4;
+	}
+	.parapet {
+		fill: var(--bg);
+		stroke: var(--ink);
+		stroke-width: 1.2;
+		stroke-linejoin: round;
+	}
+	.frame {
+		fill: none;
+		stroke: var(--ink);
+		stroke-width: 1.6;
+	}
+	.door {
+		fill: #1c1118;
+	}
+	.band {
+		fill: var(--accent);
+	}
+	.kalasam {
+		fill: var(--gold);
+		stroke: color-mix(in srgb, var(--ink) 80%, black);
+		stroke-width: 1;
+		stroke-linejoin: round;
+	}
+	/* Lamps: dark by day, lit when the scene is evening or night. */
+	.lamp {
+		fill: var(--ink);
+		opacity: 0.35;
+		transition:
+			opacity 0.8s,
+			fill 0.8s;
+	}
+	:global(.s-night) .lamp,
+	:global(.s-sleep) .lamp {
+		fill: #ffc65c;
+		opacity: 1;
+		filter: drop-shadow(0 0 3px #ff9e2c);
+	}
+
+	/* The build: storey by storey from the ground, then the strokes draw in,
+	   then the finials settle with a glint. */
+	@media (prefers-reduced-motion: no-preference) {
+		.storey {
+			animation: lay 0.9s var(--ease-out) both;
+			animation-delay: calc(var(--i) * 90ms + 60ms);
+		}
+		.line {
+			stroke-dasharray: 1;
+			stroke-dashoffset: 1;
+			animation: draw 1.2s var(--ease-out) forwards;
+			animation-delay: calc(var(--i) * 90ms + 350ms);
+		}
+		.finials {
+			animation:
+				settle 0.8s var(--ease-press) both,
+				glint 1.4s ease-out both;
+			animation-delay: calc(var(--i) * 90ms + 150ms);
+		}
+		:global(.s-night) .lamp,
+		:global(.s-sleep) .lamp {
+			animation: flicker 3.2s ease-in-out infinite;
+			animation-delay: calc(var(--i) * -0.37s);
+		}
+	}
+	@keyframes lay {
+		from {
+			opacity: 0;
+			transform: translateY(36px) scaleY(0.92);
+		}
+	}
+	@keyframes draw {
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+	@keyframes settle {
+		from {
+			opacity: 0;
+			transform: translateY(-30px);
+		}
+	}
+	@keyframes glint {
+		0%,
+		55% {
+			filter: none;
+		}
+		70% {
+			filter: drop-shadow(0 0 6px #ffd477) brightness(1.35);
+		}
+		100% {
+			filter: none;
+		}
+	}
+	@keyframes flicker {
+		50% {
+			opacity: 0.7;
+		}
+	}
+
+	/* ── The crest: a small solid tower for page heads ──── */
+	.crest {
+		display: block;
+		width: 2.6rem;
+		height: auto;
+		fill: var(--accent);
+		overflow: visible;
+	}
+	.c {
+		transform-box: view-box;
+		transform-origin: 50% 100%;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.c {
+			animation: lay 0.6s var(--ease-out) both;
+			animation-delay: calc(var(--i) * 70ms + 150ms);
+		}
+	}
+</style>

@@ -1,22 +1,41 @@
 ---
+import Gopuram from '../components/Gopuram.astro';
 import Base from '../layouts/Base.astro';
 import BoardBreak from '../components/BoardBreak.astro';
 ---
 
 <Base title="Page not found" wide>
 	<div class="lost">
-		<p class="kicker">404</p>
+		<Gopuram variant="crest" class="page-crest" />
 		<h1>This page took a hit.</h1>
-		<p class="muted">
-			It doesn't exist, or it moved when this blog left WordPress. <a href="/blog/">Browse all notes →</a>
+		<p class="lede">
+			It doesn't exist, or it moved when this blog left WordPress. <a href="/blog/" class="nowrap">Browse all notes →</a>
 		</p>
+		<span class="plinth" aria-hidden="true"></span>
 	</div>
 	<BoardBreak />
 </Base>
 
 <style>
+	/* The same page head as Notes, About and Toolbox. */
 	.lost {
-		max-width: 36rem;
+		padding: 1rem 0 0;
 		margin-bottom: -2rem;
+	}
+	h1 {
+		margin: 0 0 1.25rem;
+		font-size: clamp(2.4rem, 6.5vw, 4.5rem);
+		font-weight: 700;
+		letter-spacing: -0.012em;
+		line-height: 1;
+	}
+	.lede {
+		max-width: 38rem;
+		margin: 0;
+		font-size: 1.15rem;
+		color: var(--muted);
+	}
+	.nowrap {
+		white-space: nowrap;
 	}
 </style>

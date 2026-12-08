@@ -1,66 +1,93 @@
-/* Blueprint paper: ink, one red accent, blue for structure. */
+/* Warm paper and near-black ink (charcoal at night), one terracotta
+   accent used sparingly, Geist throughout. Tamil architecture survives
+   only as small touches: the stepped crest and section mark. */
+@font-face {
+	font-family: 'Anek Tamil';
+	src: url('/fonts/anek-tamil.woff2') format('woff2');
+	font-weight: 100 800;
+	font-stretch: 75% 125%;
+	font-display: swap;
+	unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
+}
+
 :root {
-	--bg: #f8f9fb;
+	--bg: #faf9f7;
 	--surface: #ffffff;
-	--text: #0e1116;
-	--muted: #5a606b;
-	--faint: #8a909a;
-	--border: #dfe3e8;
-	--rule: #c9cfd7;
-	--grid: rgb(0 71 160 / 0.055);
-	--accent: #cd2e3a;
-	--accent-soft: #fbe9ea;
-	--blue: #0047a0;
+	--text: #1c1917;
+	--muted: #6b6560;
+	--faint: #78716c;
+	--border: #ebe7e2;
+	--rule: #dcd6cf;
+	--grid: rgb(28 25 23 / 0.05);
+	--accent: #c2410c;
+	--accent-soft: #fbe9df;
+	--blue: #0f766e;
 	--wood: #d9b27c;
 	--wood-dark: #a77a43;
-	--belt: #0e1116;
-	--gold: #c9a14a;
-	--code-bg: #eef0f3;
+	--belt: #1c1917;
+	--gold: #a8865a;
+	--stone: #8a7458;
+	--stone-wash: rgb(28 25 23 / 0.03);
+	--lime: #ffffff;
+	--stripe: #faf9f7;
+	--code-bg: #f1eee9;
+	--masonry: none;
 	--font-display: var(--font-sans);
+	--font-tamil: 'Anek Tamil', 'Tamil Sangam MN', 'Nirmala UI', sans-serif;
 	--measure: 42rem;
-	--wide: 68rem;
+	--wide: 72rem;
 	--ease-press: cubic-bezier(0.2, 0.9, 0.3, 1.2);
 	color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
-		--bg: #0b111b;
-		--surface: #111926;
-		--text: #e9edf3;
-		--muted: #9aa4b2;
-		--faint: #6c7686;
-		--border: #222d3c;
-		--rule: #2c3a4d;
-		--grid: rgb(120 160 230 / 0.07);
-		--accent: #ff5a66;
-		--accent-soft: #2a1519;
-		--blue: #6fa0ff;
+		--bg: #0f0f10;
+		--surface: #18181a;
+		--text: #f2f0ed;
+		--muted: #a8a29e;
+		--faint: #8b857f;
+		--border: #232326;
+		--rule: #34343a;
+		--grid: rgb(242 240 237 / 0.04);
+		--accent: #f07a45;
+		--accent-soft: #2a1a12;
+		--blue: #5ec4b6;
 		--wood: #b88d55;
 		--wood-dark: #7c5a2f;
-		--belt: #000000;
-		--gold: #d8b45e;
-		--code-bg: #151e2c;
+		--belt: #050506;
+		--gold: #c9a46c;
+		--stone: #a8957a;
+		--stone-wash: rgb(242 240 237 / 0.03);
+		--lime: #1c1008;
+		--stripe: #2a2a2e;
+		--code-bg: #18181b;
+		--masonry: none;
 		color-scheme: dark;
 	}
 }
 :root[data-theme='dark'] {
-	--bg: #0b111b;
-	--surface: #111926;
-	--text: #e9edf3;
-	--muted: #9aa4b2;
-	--faint: #6c7686;
-	--border: #222d3c;
-	--rule: #2c3a4d;
-	--grid: rgb(120 160 230 / 0.07);
-	--accent: #ff5a66;
-	--accent-soft: #2a1519;
-	--blue: #6fa0ff;
+	--bg: #0f0f10;
+	--surface: #18181a;
+	--text: #f2f0ed;
+	--muted: #a8a29e;
+	--faint: #8b857f;
+	--border: #232326;
+	--rule: #34343a;
+	--grid: rgb(242 240 237 / 0.04);
+	--accent: #f07a45;
+	--accent-soft: #2a1a12;
+	--blue: #5ec4b6;
 	--wood: #b88d55;
 	--wood-dark: #7c5a2f;
-	--belt: #000000;
-	--gold: #d8b45e;
-	--code-bg: #151e2c;
+	--belt: #050506;
+	--gold: #c9a46c;
+	--stone: #a8957a;
+	--stone-wash: rgb(242 240 237 / 0.03);
+	--lime: #1c1008;
+	--stripe: #2a2a2e;
+	--code-bg: #18181b;
+	--masonry: none;
 	color-scheme: dark;
 }
 
@@ -83,6 +110,8 @@ body {
 	line-height: 1.7;
 	-webkit-font-smoothing: antialiased;
 	overflow-wrap: break-word;
+	/* Full-bleed walls and the hero sky reach the screen edge; never scroll sideways for them. */
+	overflow-x: clip;
 }
 
 .container {
@@ -95,50 +124,24 @@ body {
 	max-width: var(--wide);
 }
 
-/* Grid paper behind the home page, fading out toward the edges. */
-.grid-paper {
-	background-image:
-		linear-gradient(var(--grid) 1px, transparent 1px),
-		linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-	background-size: 32px 32px;
-	background-position: center top;
+/* The stepped section mark: a gopuram's tiers in profile, small. The one
+   piece of temple architecture that marks every section. */
+.steps {
+	display: block;
+	width: 1.75rem;
+	height: 0.6rem;
+	margin: 0 0 1rem;
+	background:
+		linear-gradient(var(--accent), var(--accent)) 50% 0 / 30% 34% no-repeat,
+		linear-gradient(var(--accent), var(--accent)) 50% 50% / 62% 34% no-repeat,
+		linear-gradient(var(--accent), var(--accent)) 50% 100% / 100% 34% no-repeat;
+	transform-origin: bottom;
 }
 
-/* Mono section label, e.g. "02 — Approach". */
-.kicker {
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-	font-family: var(--font-mono);
-	font-size: 0.75rem;
-	font-weight: 500;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--muted);
-	margin: 0 0 1rem;
-}
-.kicker .n {
-	color: var(--accent);
-}
-.kicker::after {
-	content: '';
-	flex: 1;
-	height: 1px;
-	background: var(--rule);
-}
-.kicker.bare::after {
-	display: none;
-}
-/* The rule after a section label draws itself in, like a pen line, on arrival. */
-@media (prefers-reduced-motion: no-preference) {
-	.js [data-reveal] .kicker::after {
-		transform: scaleX(0);
-		transform-origin: left;
-		transition: transform 1.1s var(--ease-out) 0.25s;
-	}
-	.js [data-reveal].in .kicker::after {
-		transform: scaleX(1);
-	}
+/* Tamil script: its own face, never tracked tight like the Latin display type. */
+:lang(ta) {
+	font-family: var(--font-tamil);
+	letter-spacing: 0;
 }
 .mono {
 	font-family: var(--font-mono);
@@ -162,25 +165,29 @@ h1,
 h2,
 h3,
 h4 {
-	font-family: var(--font-sans);
+	font-family: var(--font-display);
 	font-weight: 650;
 	letter-spacing: -0.03em;
-	line-height: 1.15;
+	line-height: 1.08;
 	margin: 2em 0 0.6em;
 	text-wrap: balance;
 }
 h1 {
-	font-size: 2.25rem;
+	font-size: 2.5rem;
 	margin-top: 0;
 }
 h2 {
-	font-size: 1.6rem;
+	font-size: 1.75rem;
 }
 h3 {
-	font-size: 1.3rem;
+	font-size: 1.35rem;
 }
 h4 {
 	font-size: 1.1rem;
+}
+h3,
+h4 {
+	letter-spacing: -0.015em;
 }
 
 p {
@@ -270,6 +277,16 @@ iframe {
 	max-width: 100%;
 }
 
+::selection {
+	background: color-mix(in srgb, var(--accent) 28%, transparent);
+	color: var(--text);
+}
+html {
+	caret-color: var(--accent);
+	accent-color: var(--accent);
+	scrollbar-color: color-mix(in srgb, var(--gold) 55%, transparent) transparent;
+}
+
 .muted {
 	color: var(--muted);
 }
@@ -323,48 +340,73 @@ iframe {
 	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Sections "bow in" as they enter the viewport (only when JS is running). */
+/* Everything rises in courses, like stone laid on stone: a section is
+   uncovered from its base upward while it settles onto its bed. Content
+   is visible without script; only .js pages hide it before it arrives.
+   The clip lives only in the arrival animation: a section that is clipped
+   away while waiting never registers as visible, so it would never arrive. */
 .js [data-reveal] {
 	opacity: 0;
-	transform: translateY(28px);
+	transform: translateY(32px);
 	transition:
-		opacity 0.8s var(--ease-out),
-		transform 0.9s var(--ease-out);
+		opacity 0.5s var(--ease-out),
+		transform 1s var(--ease-out);
 }
 .js [data-reveal].in {
 	opacity: 1;
 	transform: none;
+	animation: course-up 1.1s var(--ease-out) both;
+}
+@keyframes course-up {
+	from {
+		clip-path: inset(100% -100vw -6rem -100vw);
+	}
+	to {
+		clip-path: inset(-6rem -100vw -6rem -100vw);
+	}
+}
+.js [data-reveal] .steps {
+	transform: scaleY(0);
+	transition: transform 0.7s var(--ease-press) 0.35s;
+}
+.js [data-reveal].in .steps {
+	transform: none;
 }
 .js [data-reveal] [data-stagger] > * {
 	opacity: 0;
-	transform: translateY(18px);
+	transform: translateY(22px);
 	transition:
 		opacity 0.6s var(--ease-out) var(--d, 0ms),
-		transform 0.7s var(--ease-out) var(--d, 0ms);
+		transform 0.8s var(--ease-out) var(--d, 0ms);
 }
 .js [data-reveal].in [data-stagger] > * {
 	opacity: 1;
 	transform: none;
 }
 
-/* Page changes slide like a step forward. */
+/* Page changes: the old page settles away, the new one is raised into place
+   from its base, like the next storey going up. */
 @keyframes page-out {
 	to {
 		opacity: 0;
-		transform: translateX(-24px);
+		transform: translateY(12px);
 	}
 }
 @keyframes page-in {
 	from {
 		opacity: 0;
-		transform: translateX(24px);
+		transform: translateY(40px);
+		clip-path: inset(30% -100vw 0 -100vw);
+	}
+	to {
+		clip-path: inset(0 -100vw 0 -100vw);
 	}
 }
 ::view-transition-old(main) {
-	animation: page-out 0.22s ease-in both;
+	animation: page-out 0.2s ease-in both;
 }
 ::view-transition-new(main) {
-	animation: page-in 0.38s var(--ease-out) both;
+	animation: page-in 0.55s var(--ease-out) both;
 }
 main {
 	view-transition-name: main;
@@ -372,9 +414,11 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
 	.js [data-reveal],
-	.js [data-reveal] [data-stagger] > * {
+	.js [data-reveal] [data-stagger] > *,
+	.js [data-reveal] .steps {
 		opacity: 1;
 		transform: none;
+		clip-path: none;
 	}
 	::view-transition-old(main),
 	::view-transition-new(main) {
@@ -400,5 +444,32 @@ main {
 	}
 	to {
 		clip-path: circle(150vmax at var(--tx, 100%) var(--ty, 0));
+	}
+}
+
+/* The small tower above a page's title. */
+.page-crest {
+	width: 2.75rem;
+	margin: 0 0 1.25rem;
+}
+
+/* A short terracotta rule under a page's title, drawn out from the left. */
+span.plinth {
+	display: block;
+	width: 3rem;
+	height: 3px;
+	margin: 1.5rem 0 2.25rem;
+	border-radius: 2px;
+	background: var(--accent);
+	transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+	span.plinth {
+		animation: plinth-lay 0.7s var(--ease-out) 0.2s both;
+	}
+}
+@keyframes plinth-lay {
+	from {
+		transform: scaleX(0);
 	}
 }

@@ -33,7 +33,7 @@ const Heading = level === 1 ? 'h1' : 'h2';
 ---
 
 <section class="recs" aria-labelledby="recs-heading" data-recs data-reveal>
-	<p class="kicker"><span class="n">{n}</span> Recommendations</p>
+	<span class="steps" aria-hidden="true"></span>
 	<Heading id="recs-heading" class="sec-h">Kind words from colleagues.</Heading>
 
 	<p class="intro">
@@ -100,16 +100,15 @@ const Heading = level === 1 ? 'h1' : 'h2';
 				items.map((r, i) => (
 					<article class="letter" role="tabpanel" id={`rec-${i}`} aria-labelledby={`rec-tab-${i}`} hidden={i !== 0} data-letter>
 						{/* Drawn like a sheet: corner marks, a stamp, and a title block. */}
-						<span class="marks" aria-hidden="true"></span>
 						<span class="seal" aria-hidden="true">
 							<span>{r.initials}</span>
 						</span>
-						<p class="anno">
-							Board {String(i + 1).padStart(2, '0')} of {String(items.length).padStart(2, '0')} · {r.from}
-						</p>
 						<blockquote>
 							<p>{r.pull}</p>
 						</blockquote>
+						<p class="anno">
+							Board {String(i + 1).padStart(2, '0')} of {String(items.length).padStart(2, '0')} · {r.from}
+						</p>
 						<button type="button" class="more" data-more aria-expanded="false" aria-controls={`rec-full-${i}`}>
 							<span data-more-label>Read the full letter</span> <span aria-hidden="true">+</span>
 						</button>
@@ -286,7 +285,6 @@ const Heading = level === 1 ? 'h1' : 'h2';
 		gap: 0.6rem;
 		padding: 0.3rem 0.8rem;
 		border: 1px solid var(--rule);
-		border-radius: 3px;
 		background: var(--bg);
 		font-family: var(--font-mono);
 		font-size: 0.68rem;
@@ -515,7 +513,7 @@ const Heading = level === 1 ? 'h1' : 'h2';
 		text-transform: uppercase;
 		text-align: center;
 		cursor: pointer;
-		box-shadow: 0 3px 0 var(--text);
+		box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.45);
 		transition:
 			transform 0.15s var(--ease-press),
 			box-shadow 0.15s;
@@ -529,53 +527,25 @@ const Heading = level === 1 ? 'h1' : 'h2';
 	.kihap:hover {
 		color: var(--accent);
 		border-color: var(--accent);
-		box-shadow: 0 3px 0 var(--accent);
+		box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent);
 	}
 	.kihap:active {
 		transform: translateY(3px);
-		box-shadow: 0 0 0 var(--accent);
+		box-shadow: 0 1px 3px -1px rgb(0 0 0 / 0.4);
 	}
 
-	/* Each letter is a sheet on the drawing board. */
+	/* Each letter is set on a slab. */
 	.letter {
 		position: relative;
 		max-width: 52rem;
 		padding: clamp(1.25rem, 3vw, 2.25rem);
-		border: 1px solid var(--rule);
-		border-radius: 3px;
-		background: color-mix(in srgb, var(--surface) 88%, transparent);
+		border: 1px solid var(--border);
+		border-radius: 16px;
+		background: var(--surface);
+		box-shadow: 0 20px 40px -32px rgb(0 0 0 / 0.35);
 	}
-	/* Crop marks in all four corners. */
-	.letter::before,
-	.letter::after,
-	.marks::before,
-	.marks::after {
-		content: '';
-		position: absolute;
-		width: 14px;
-		height: 14px;
-		border: 0 solid var(--blue);
-		pointer-events: none;
-	}
-	.letter::before {
-		top: -6px;
-		left: -6px;
-		border-width: 2px 0 0 2px;
-	}
-	.letter::after {
-		right: -6px;
-		bottom: -6px;
-		border-width: 0 2px 2px 0;
-	}
-	.marks::before {
-		top: -6px;
-		right: -6px;
-		border-width: 2px 2px 0 0;
-	}
-	.marks::after {
-		bottom: -6px;
-		left: -6px;
-		border-width: 0 0 2px 2px;
+	.marks {
+		display: none;
 	}
 	.letter.enter {
 		animation: rise 0.5s var(--ease-out);
@@ -587,12 +557,8 @@ const Heading = level === 1 ? 'h1' : 'h2';
 		}
 	}
 	.anno {
-		margin: 0 0 1.25rem;
-		padding-right: 5rem;
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		margin: 1rem 0 1.25rem;
+		font-size: 0.9rem;
 		color: var(--blue);
 	}
 
@@ -629,6 +595,11 @@ const Heading = level === 1 ? 'h1' : 'h2';
 		/* Replays every time a letter is shown. */
 		.recs:global(.in) .seal {
 			animation: stamp 0.45s 0.2s var(--ease-press) backwards;
+		}
+	}
+	@media (max-width: 560px) {
+		.letter blockquote {
+			padding-right: 4.75rem;
 		}
 	}
 	@keyframes stamp {
@@ -670,10 +641,7 @@ const Heading = level === 1 ? 'h1' : 'h2';
 		border: 0;
 		background: none;
 		color: var(--blue);
-		font-family: var(--font-mono);
-		font-size: 0.78rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
+		font-size: 0.9rem;
 		cursor: pointer;
 	}
 	.full {
@@ -706,8 +674,8 @@ const Heading = level === 1 ? 'h1' : 'h2';
 	.stickies li {
 		padding: 0.35rem 0.7rem;
 		border-radius: 2px;
-		background: #f7c873;
-		color: #1b1d22;
+		background: color-mix(in srgb, var(--accent) 22%, var(--bg));
+		color: var(--text);
 		font-family: var(--font-mono);
 		font-size: 0.72rem;
 		font-weight: 500;
@@ -718,11 +686,11 @@ const Heading = level === 1 ? 'h1' : 'h2';
 		transition: transform 0.25s var(--ease-press);
 	}
 	.stickies li:nth-child(2) {
-		background: #cdbdf2;
+		background: color-mix(in srgb, var(--gold) 30%, var(--bg));
 		transform: rotate(1.2deg);
 	}
 	.stickies li:nth-child(3) {
-		background: #f5b0c1;
+		background: color-mix(in srgb, var(--blue) 22%, var(--bg));
 		transform: rotate(-0.8deg);
 	}
 	.stickies li:hover {
@@ -789,7 +757,20 @@ const Heading = level === 1 ? 'h1' : 'h2';
 
 	@media (max-width: 760px) {
 		.boards {
-			justify-content: flex-start;
+			justify-content: space-between;
+			gap: clamp(0.25rem, 1.4vw, 0.75rem);
+			padding-inline: 1.1rem;
+		}
+		.board {
+			flex: 1 1 0;
+			width: auto;
+			min-width: 2rem;
+			max-width: 3.7rem;
+		}
+		.ini {
+			width: 1.5rem;
+			height: 1.5rem;
+			font-size: 0.6rem;
 		}
 		.stage {
 			grid-template-columns: minmax(0, 1fr);
