@@ -106,6 +106,7 @@ const jsonLd =
 		{noindex && <meta name="robots" content="noindex, nofollow" />}
 		<Font cssVariable="--font-sans" preload />
 		<Font cssVariable="--font-mono" />
+		
 
 		<title>{fullTitle}</title>
 		<meta name="description" content={description} />
@@ -171,7 +172,7 @@ const jsonLd =
 		</script>
 		<ClientRouter />
 	</head>
-	<body class:list={{ 'grid-paper': wide }}>
+	<body>
 		<a class="skip" href="#main">Skip to content</a>
 		<Header />
 		<main id="main" class:list={['container', { wide }]}>

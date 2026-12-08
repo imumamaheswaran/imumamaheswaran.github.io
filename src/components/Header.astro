@@ -182,7 +182,28 @@ const rightHalf = [...SITE_TITLE.slice(cut)];
 		// Decode: each letter flickers through random glyphs, then locks into
 		// place left to right, like a terminal resolving the name.
 		const chars = [...name.querySelectorAll<HTMLElement>('.ch')];
-		const glyphs = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789#%&$@!?/<>';
+		const glyphs = [...'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789#%&$@!?/<>'];
+		// Tamil letters slip into the scramble now and then, mostly from the name உமாமகேஸ்வரன்.
+		const tamil = ['உ', 'மா', 'ம', 'கே', 'ஸ்', 'வ', 'ர', 'ன்', 'அ', 'த', 'ழ', 'க'];
+		// The Tamil face is only fetched when Tamil first appears; ask for it now and keep the
+		// scramble Latin-only until it has arrived, so no empty boxes flash in the name.
+		let tamilReady = false;
+		const tamilFace = getComputedStyle(document.documentElement).getPropertyValue('--font-tamil').trim();
+		if (tamilFace && document.fonts) {
+			document.fonts
+				.load(`600 16px ${tamilFace}`, 'உமா')
+				.then((faces) => (tamilReady = faces.length > 0))
+				.catch(() => {});
+		}
+		const swapGlyph = (c: HTMLElement) => {
+			if (tamilReady && Math.random() < 0.3) {
+				c.textContent = tamil[(Math.random() * tamil.length) | 0];
+				c.lang = 'ta';
+			} else {
+				c.textContent = glyphs[(Math.random() * glyphs.length) | 0];
+				c.removeAttribute('lang');
+			}
+		};
 		let decoding = false;
 		const decode = () =>
 			new Promise<void>((done) => {
@@ -205,11 +226,12 @@ const rightHalf = [...SITE_TITLE.slice(cut)];
 						if (!c.classList.contains('scrambling')) return;
 						if (t > 250 + i * 60) {
 							c.textContent = c.dataset.real!;
+							c.removeAttribute('lang');
 							c.classList.remove('scrambling');
 							c.style.width = '';
 						} else {
 							pending++;
-							if (swap) c.textContent = glyphs[(Math.random() * glyphs.length) | 0];
+							if (swap) swapGlyph(c);
 						}
 					});
 					if (pending) requestAnimationFrame(frame);
@@ -255,11 +277,12 @@ const rightHalf = [...SITE_TITLE.slice(cut)];
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
+		font-family: var(--font-display);
 		font-weight: 650;
-		letter-spacing: -0.02em;
+		letter-spacing: -0.03em;
 		color: var(--text);
 		text-decoration: none;
-		font-size: 1.05rem;
+		font-size: 1.15rem;
 	}
 	.mark {
 		border-radius: 50%;
@@ -289,6 +312,12 @@ const rightHalf = [...SITE_TITLE.slice(cut)];
 		font-family: var(--font-mono);
 		font-weight: 500;
 		opacity: 0.75;
+	}
+	/* A Tamil letter mid-scramble: its own face, scaled to sit inside the pinned Latin width. */
+	.ch.scrambling:lang(ta) {
+		font-family: var(--font-tamil);
+		font-size: 0.8em;
+		font-weight: 600;
 	}
 	.half.left {
 		transform-origin: 0% 100%;
@@ -328,10 +357,12 @@ const rightHalf = [...SITE_TITLE.slice(cut)];
 		gap: 0.4rem;
 		color: var(--muted);
 		text-decoration: none;
-		font-family: var(--font-mono);
-		font-size: 0.78rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
+		position: relative;
+		font-family: var(--font-display);
+		font-size: 0.95rem;
+		font-weight: 500;
+		/* A taller tap target than the label; the header has the room. */
+		padding-block: 0.75rem;
 	}
 	.links a .ko {
 		font-size: 0.8rem;
@@ -342,11 +373,25 @@ const rightHalf = [...SITE_TITLE.slice(cut)];
 	.links a[aria-current='page'] {
 		color: var(--text);
 	}
-	.links a[aria-current='page'] span:first-child {
-		text-decoration: underline;
-		text-decoration-color: var(--accent);
-		text-decoration-thickness: 2px;
-		text-underline-offset: 0.4em;
+	/* The current page wears a small tier, like a storey under its name. */
+	.links a::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0.4rem;
+		height: 2px;
+		border-radius: 2px;
+		background: var(--accent);
+		transform: scaleX(0);
+		transform-origin: left;
+		transition: transform 0.35s var(--ease-press);
+	}
+	.links a:hover::after {
+		transform: scaleX(0.4);
+	}
+	.links a[aria-current='page']::after {
+		transform: none;
 	}
 	.theme-toggle {
 		display: grid;

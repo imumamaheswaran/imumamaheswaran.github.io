@@ -1,4 +1,5 @@
 ---
+import Gopuram from '../../components/Gopuram.astro';
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 import { categoryUrl, getPosts, postUrl, readingTime } from '../../lib/posts';
@@ -25,7 +26,7 @@ const categories = [...counts.entries()]
 
 <Base title="Notes" description="Notes on building software, written as I learn. Newest first." wide>
 	<section class="intro">
-		<p class="kicker bare"><span class="n">●</span> Notes</p>
+		<Gopuram variant="crest" class="page-crest" />
 		<h1>Notes from the drawing board.</h1>
 		<p class="lede">
 			Things I've learned building software, written down as I go. The older ones show what I knew then;
@@ -34,26 +35,23 @@ const categories = [...counts.entries()]
 		<p class="meta">
 			{posts.length} notes since {[...byYear.keys()].at(-1)} · <a href="/rss.xml">Follow by RSS</a>
 		</p>
+		<span class="plinth" aria-hidden="true"></span>
 	</section>
 
 	{/* The latest note, pinned to the board like a sheet. */}
 	<article class="latest">
-		<span class="marks" aria-hidden="true"></span>
-		<p class="flag">
-			Latest note
-			{
-				latestCats.map((c) => (
-					<Fragment>
-						<span aria-hidden="true">·</span>
-						<a href={categoryUrl(c)}>{c}</a>
-					</Fragment>
-				))
-			}
-		</p>
 		<h2><a href={postUrl(latest)}>{latest.data.title}</a></h2>
 		{latest.data.description && <p class="desc">{latest.data.description}</p>}
 		<p class="foot">
-			<span>{latestDate} · {readingTime(latest.body)} min read</span>
+			<span>
+				Latest note · {latestDate} · {readingTime(latest.body)} min read
+				{latestCats.map((c) => (
+					<Fragment>
+						{' · '}
+						<a href={categoryUrl(c)}>{c}</a>
+					</Fragment>
+				))}
+			</span>
 			<a href={postUrl(latest)} class="read">Read the note →</a>
 		</p>
 	</article>
@@ -90,7 +88,7 @@ const categories = [...counts.entries()]
 		margin: 0 0 1.25rem;
 		font-size: clamp(2.4rem, 6.5vw, 4.5rem);
 		font-weight: 700;
-		letter-spacing: -0.05em;
+		letter-spacing: -0.012em;
 		line-height: 1;
 	}
 	.lede {
@@ -101,10 +99,7 @@ const categories = [...counts.entries()]
 	}
 	.meta {
 		margin: 0;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
+		font-size: 0.92rem;
 		color: var(--faint);
 	}
 	.meta a {
@@ -112,45 +107,19 @@ const categories = [...counts.entries()]
 		text-decoration: none;
 	}
 
-	/* The latest note as a sheet with crop marks. */
+	/* The latest note, on its own slab. */
 	.latest {
 		position: relative;
 		max-width: 52rem;
 		margin: 0 0 4rem;
 		padding: clamp(1.5rem, 4vw, 2.5rem);
-		border: 1px solid var(--rule);
-		border-radius: 3px;
-		background: var(--bg);
+		border: 1px solid var(--border);
+		border-radius: 16px;
+		background: var(--surface);
+		box-shadow: 0 20px 40px -32px rgb(0 0 0 / 0.35);
 	}
-	.latest::before,
-	.latest::after,
-	.marks::before,
-	.marks::after {
-		content: '';
-		position: absolute;
-		width: 14px;
-		height: 14px;
-		border: 0 solid var(--blue);
-	}
-	.latest::before {
-		top: -6px;
-		left: -6px;
-		border-width: 2px 0 0 2px;
-	}
-	.latest::after {
-		right: -6px;
-		bottom: -6px;
-		border-width: 0 2px 2px 0;
-	}
-	.marks::before {
-		top: -6px;
-		right: -6px;
-		border-width: 2px 2px 0 0;
-	}
-	.marks::after {
-		bottom: -6px;
-		left: -6px;
-		border-width: 0 0 2px 2px;
+	.marks {
+		display: none;
 	}
 	.flag {
 		display: flex;
@@ -170,7 +139,7 @@ const categories = [...counts.entries()]
 	.latest h2 {
 		margin: 0 0 0.75rem;
 		font-size: clamp(1.6rem, 3.5vw, 2.3rem);
-		letter-spacing: -0.03em;
+		letter-spacing: -0.012em;
 	}
 	.latest h2 a {
 		color: var(--text);
@@ -193,10 +162,7 @@ const categories = [...counts.entries()]
 		margin: 1.5rem 0 0;
 		padding-top: 1rem;
 		border-top: 1px dashed var(--rule);
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
+		font-size: 0.88rem;
 		color: var(--faint);
 	}
 	.read {

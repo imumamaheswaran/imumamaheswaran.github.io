@@ -1,4 +1,5 @@
 ---
+import Gopuram from '../components/Gopuram.astro';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import portrait from '../assets/about/portrait.png';
@@ -10,8 +11,9 @@ const postCount = (await getPosts()).length;
 
 <Base title="About" description="Software architect and engineering manager in India, 15+ years building platforms in .NET, React and Azure/AWS. Taekwondo black belt." wide>
 	<section class="about">
-		<p class="kicker bare"><span class="n">●</span> About</p>
+		<Gopuram variant="crest" class="page-crest" />
 		<h1>I build platforms other teams <br class="br" />build on, and take notes.</h1>
+		<span class="plinth" aria-hidden="true"></span>
 
 		<div class="layout">
 			<div class="story">
@@ -27,15 +29,10 @@ const postCount = (await getPosts()).length;
 			</div>
 
 			<figure class="portrait">
-				<svg class="brush" viewBox="0 0 200 200" aria-hidden="true">
-					<defs>
-						<filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
-							<feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4"></feTurbulence>
-							<feDisplacementMap in="SourceGraphic" scale="12"></feDisplacementMap>
-						</filter>
-					</defs>
-					<circle class="disc" cx="100" cy="100" r="84" filter="url(#rough)"></circle>
-					<circle class="ring" cx="100" cy="100" r="90" filter="url(#rough)"></circle>
+				{/* A soft arched niche, the way a figure stands in a temple wall. */}
+				<svg class="niche" viewBox="0 0 200 250" preserveAspectRatio="none" aria-hidden="true">
+					<path class="body" d="M10 250V104A90 90 0 0 1 190 104V250Z" />
+					<path class="edge" d="M24 238V108A76 76 0 0 1 176 108V238" />
 				</svg>
 				<Image
 					src={portrait}
@@ -51,10 +48,14 @@ const postCount = (await getPosts()).length;
 
 	<section class="block split" aria-labelledby="off-h" data-reveal>
 		<div>
-			<p class="kicker"><span class="n">01</span> Off the keyboard</p>
-			<h2 id="off-h">Taekwondo, mentoring, notes.</h2>
+			<span class="steps" aria-hidden="true"></span>
+			<h2 id="off-h">Tamil, Taekwondo, mentoring, notes.</h2>
 		</div>
 		<div class="off">
+			<p>
+				<strong>Tamil.</strong> Engineer, black belt, Tamil: that's me in three words. In my own
+				script, my name is <span lang="ta">உமாமகேஸ்வரன்</span>.
+			</p>
 			<p>
 				<strong>Taekwondo.</strong> I hold a black belt. The mat taught me what I use at work: slow, correct
 				reps, respect for the people across from you, and getting back up.
@@ -85,7 +86,7 @@ const postCount = (await getPosts()).length;
 		margin: 0 0 3.5rem;
 		font-size: clamp(2.4rem, 6.5vw, 5rem);
 		font-weight: 700;
-		letter-spacing: -0.05em;
+		letter-spacing: -0.012em;
 		line-height: 1;
 		animation: rise 0.9s var(--ease-out) both;
 	}
@@ -123,10 +124,7 @@ const postCount = (await getPosts()).length;
 		gap: 0.5rem 1.5rem;
 	}
 	.jump a {
-		font-family: var(--font-mono);
-		font-size: 0.8rem;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
+		font-size: 0.95rem;
 		color: var(--blue);
 		text-decoration: none;
 	}
@@ -161,41 +159,39 @@ const postCount = (await getPosts()).length;
 		font-weight: 600;
 	}
 
-	/* Cut-out portrait on a hand-brushed disc. */
+	/* Cut-out portrait standing in a carved niche. */
 	.portrait {
 		position: relative;
 		margin: 0;
 		padding: 2rem 0 0;
 		animation: rise 1s var(--ease-out) 0.2s both;
 	}
-	.brush {
+	.niche {
 		position: absolute;
-		inset: -6% 4% auto;
-		width: 92%;
-		height: auto;
+		inset: 0 6% 0;
+		width: 88%;
+		height: 100%;
 		overflow: visible;
-		animation: spin 60s linear infinite;
 	}
-	@keyframes spin {
-		to {
-			transform: rotate(360deg);
-		}
+	.niche .body {
+		fill: var(--accent-soft);
+		stroke: none;
+		stroke-width: 2;
+		vector-effect: non-scaling-stroke;
 	}
-	.disc {
-		fill: color-mix(in srgb, var(--blue) 18%, var(--bg));
-	}
-	.ring {
+	.niche .edge {
 		fill: none;
-		stroke: color-mix(in srgb, var(--blue) 35%, transparent);
-		stroke-width: 1.5;
-		stroke-dasharray: 3 5;
+		stroke: color-mix(in srgb, var(--accent) 25%, transparent);
+		stroke-width: 1;
+		vector-effect: non-scaling-stroke;
 	}
 	.portrait :global(img) {
 		position: relative;
 		display: block;
-		width: 88%;
+		width: 80%;
 		margin: 0 auto;
 		height: auto;
+		padding-bottom: 0.4rem;
 		border-radius: 0;
 		filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.25));
 	}
@@ -221,11 +217,6 @@ const postCount = (await getPosts()).length;
 		}
 		.br {
 			display: none;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.brush {
-			animation: none;
 		}
 	}
 </style>

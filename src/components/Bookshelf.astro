@@ -1,4 +1,5 @@
 ---
+import Gopuram from './Gopuram.astro';
 /** The technical books on my shelf, with the most influential ones up front. */
 import { type Book, books } from '../data/books';
 
@@ -33,8 +34,9 @@ const Heading = level === 1 ? 'h1' : 'h2';
 
 <section id="books" class="books" aria-labelledby="books-heading" data-reveal>
 	<div class="head">
-		<p class="kicker"><span class="n">{n}</span> Bookshelf</p>
+		{level === 1 ? <Gopuram variant="crest" class="page-crest" /> : <span class="steps" aria-hidden="true"></span>}
 		<Heading id="books-heading" class="sec-h">Books I keep going back to.</Heading>
+		{level === 1 && <span class="plinth" aria-hidden="true"></span>}
 	</div>
 
 	<div class="featured">

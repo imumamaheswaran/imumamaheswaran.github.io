@@ -1,4 +1,5 @@
 ---
+import Gopuram from './Gopuram.astro';
 /**
  * Career timeline from LinkedIn. Each stage's line is drawn in the colour of
  * the belt it earned, from yellow to black.
@@ -99,8 +100,9 @@ const Heading = level === 1 ? 'h1' : 'h2';
 ---
 
 <section class="exp" aria-labelledby="exp-heading" data-reveal>
-	<p class="kicker"><span class="n">{n}</span> Experience</p>
+	{level === 1 ? <Gopuram variant="crest" class="page-crest" /> : <span class="steps" aria-hidden="true"></span>}
 	<Heading id="exp-heading" class="sec-h">Fifteen years, five belts.</Heading>
+	{level === 1 && <span class="plinth" aria-hidden="true"></span>}
 
 	<ol class="timeline" data-stagger>
 		{

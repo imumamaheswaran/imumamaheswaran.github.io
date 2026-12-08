@@ -1,4 +1,5 @@
 ---
+import Gopuram from '../../components/Gopuram.astro';
 // Comment moderation. Not linked from anywhere and kept out of search; the
 // API checks the admin token (the ADMIN_TOKEN Worker secret) on every call.
 import Base from '../../layouts/Base.astro';
@@ -7,7 +8,7 @@ import Base from '../../layouts/Base.astro';
 <Base title="Comments admin" noindex wide>
 	<div class="admin" data-admin>
 		<section class="intro">
-			<p class="kicker bare"><span class="n">●</span> Admin</p>
+			<Gopuram variant="crest" class="page-crest" />
 			<h1>Comments.</h1>
 			<p class="lede">Publish, hide, reply to or delete what readers leave on your notes.</p>
 		</section>
@@ -275,7 +276,7 @@ import Base from '../../layouts/Base.astro';
 		margin: 0 0 1.25rem;
 		font-size: clamp(2.4rem, 6.5vw, 4.5rem);
 		font-weight: 700;
-		letter-spacing: -0.05em;
+		letter-spacing: -0.012em;
 		line-height: 1;
 	}
 	.lede {
